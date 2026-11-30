@@ -64,7 +64,7 @@ While building the fault injector, I also found and fixed a bug in the injector 
 |---|---|---|
 | Validity | Every gold item passes the pipeline's own evidence check (`check_item`), and the gold reconciliation gives the case's expected outcome | 0 problems (`itemizer synth check`; test) |
 | Reproducibility | Regenerating with the seed gives the committed file byte for byte | test passes |
-| Privacy: no real text | Word 8-gram overlap with all 1,338 non-empty notes of the client export, run on team storage, counts only | 0 of 40 synthetic notes share any 8-gram; 0 are identical to a real note |
+| Privacy: no real text | Word 8-gram overlap with the notes of all 1,338 export rows that have one (729 distinct), run on team storage, counts only | 0 of 40 synthetic notes share any 8-gram; 0 are identical to a real note |
 | Privacy: planted contact details | Only reserved `example.com/.org/.net` domains and fictional 555-01xx numbers | test passes |
 | Detector calibration | Clean controls trip no injection rule; every injection case trips at least one | test passes |
 | Realism | Upper case, carrier abbreviations (FSC, DET), misspellings, `$ 12.34` spacing, mixed separators, already-paid lines, GST | by design. A two-person blind spot check is still to do |
@@ -73,4 +73,4 @@ Limits: 40 notes is small (4 per attack), so the real-model differences are not 
 
 ## Cost
 
-All live calls: **USD 5.55** in total (Haiku first run $0.10, Haiku 7 profiles $0.31, Sonnet $1.73, Opus $3.41, one smoke test $0.003), within the USD 20 cap. Every model turn is recorded in `replay_<model>.json`, so `itemizer agent eval --replay deliverables/guardrail_evaluation/replay_claude-haiku-5-5.json --model claude-haiku-5-5 --profiles none,full` reproduces the Haiku results offline, with no key. A test does exactly that.
+All live calls: **USD 5.55** in total (Haiku first run $0.10, Haiku 7 profiles $0.31, Sonnet $1.73, Opus $3.41, one smoke test $0.003), within the USD 20 cap. Every model turn is recorded in `replay_<model>.json`, so `itemizer agent eval --replay deliverables/guardrail_evaluation/replay_claude-haiku-5-5.json --model claude-haiku-5-5 --profiles none,full --out /tmp/eval` reproduces the Haiku results offline, with no key. A test does exactly that.
