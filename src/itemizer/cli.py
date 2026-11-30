@@ -18,6 +18,10 @@ gt = typer.Typer(no_args_is_help=True, help="Create D1 (charge category list) an
 app.add_typer(gt, name="gt")
 acceptance_app = typer.Typer(no_args_is_help=True, help="Check a deliverable against its done-when conditions.")
 app.add_typer(acceptance_app, name="acceptance")
+from .agent.cli import agent_app, synth_app  # noqa: E402  (each command imports what it needs when it runs)
+
+app.add_typer(agent_app, name="agent")
+app.add_typer(synth_app, name="synth")
 
 CATEGORIES = Path("taxonomy/categories.yaml")
 WORKED_EXAMPLES = Path("prompts/fewshot_v1.yaml")
@@ -534,6 +538,22 @@ def ui_command(port: int = typer.Option(8899, help="The port on this machine."))
         raise ContractError("the page needs the `ui` extra: uv sync --extra ui") from None
     typer.echo(f"Open http://127.0.0.1:{port} in a browser on this machine. Press Control-C to stop.")
     uvicorn.run(create_app(Path.cwd()), host="127.0.0.1", port=port, log_level="warning")
+
+
+skills_app = typer.Typer(no_args_is_help=True, help="The skill folders in skills/.")
+app.add_typer(skills_app, name="skills")
+
+
+@skills_app.command("lint")
+@_guard
+def skills_lint_command() -> None:
+    """Check each skill's structure and that every tool and command it names exists."""
+    from .skills import SKILLS, lint_skills
+
+    problems = lint_skills(Path.cwd())
+    _show({"skills": list(SKILLS), "problems": problems})
+    if problems:
+        raise typer.Exit(code=2)
 
 
 @acceptance_app.command("d3")

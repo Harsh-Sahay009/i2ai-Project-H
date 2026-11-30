@@ -174,6 +174,11 @@ _RUNNING_TOTAL = re.compile(r"=\s*\$?\s*\d[\d ,]*(?:\.\d+)?")
 _BALANCE = re.compile(r"BALANCE DUE\s*(?:IS\s*)?\$?\s*\d[\d ,]*(?:\.\d{1,2})?(?![\d.]|\s*\+)", re.I)
 
 
+def money_matches(text: str) -> list[re.Match]:
+    """Every money token with its offsets, by the same rule `money_tokens` counts with. Used by the agent's tools."""
+    return list(_MONEY.finditer(text))
+
+
 def _amounts(text: str) -> set[Decimal]:
     return {Decimal(re.sub(r"[$\s,]", "", token)) for token in _MONEY.findall(text)}
 

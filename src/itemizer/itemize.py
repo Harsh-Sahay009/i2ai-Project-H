@@ -390,6 +390,15 @@ class Policy(BaseModel):
             raise ContractError(f"run settings are invalid: {problems}") from None
 
 
+def reconcile_amounts(disputed: Decimal, items: Iterable[tuple[Decimal, str]]) -> tuple[Decimal, Decimal, Decimal]:
+    """(items total, already-paid total, difference). The one reconciliation sum, shared by the pipeline and the agent's
+    `reconcile_row` tool. It adds and subtracts; it never changes an amount."""
+    pairs = list(items)
+    items_total = sum((amount for amount, line_type in pairs if line_type != "already_paid"), _ZERO)
+    already_paid_total = sum((amount for amount, line_type in pairs if line_type == "already_paid"), _ZERO)
+    return items_total, already_paid_total, disputed - (items_total - already_paid_total)
+
+
 def _assign_row(row: DisputeRow, note_results: dict[str, NoteResult], policy: Policy) -> RowResult:
     repeated = "repeated_invoice" in row.flags
     common: dict[str, Any] = dict(row_id=row.row_id, shipment=row.shipment, invoice=row.invoice, carrier=row.carrier,
@@ -407,9 +416,8 @@ def _assign_row(row: DisputeRow, note_results: dict[str, NoteResult], policy: Po
         outcome = "review" if policy.no_charge_stated_policy == "review" else "no_charge_stated"
         return RowResult(**common, outcome=outcome, outcome_reason="no_charge_in_note")
 
-    items_total = sum((item.amount for item in result.items if item.line_type != "already_paid"), _ZERO)
-    already_paid_total = sum((item.amount for item in result.items if item.line_type == "already_paid"), _ZERO)
-    difference = row.disputed - (items_total - already_paid_total)
+    items_total, already_paid_total, difference = reconcile_amounts(
+        row.disputed, [(item.amount, item.line_type) for item in result.items])
     if abs(difference) > policy.abs_tolerance_usd:
         outcome, reason = "discrepancy", "does_not_add_up"
     elif repeated and policy.repeated_invoice_policy == "flag_discrepancy":
