@@ -17,11 +17,11 @@ A local page, started with `itemizer ui`, on the presenter's machine. It does up
 Alternatives considered:
 
 - A command-line demo: no new code, and inside the signed scope, but no upload as such. It remains the fallback if the page is not ready by the evening of 4 November.
-- A hosted page, so Jake can upload from his own browser: the closest to real use, but it needs hosting, sign-in and the API key on a server, and his uploads would go to the API before he has approved external AI.
+- A hosted page, so the client contact can upload from their own browser: the closest to real use, but it needs hosting, sign-in and the API key on a server, and their uploads would go to the API before they have approved external AI.
 
 ## Consequences
 
-- CR-2 must change to say a local page comes before D3, and Jake must agree in writing.
-- Jake cannot use it from his own machine.
+- CR-2 must change to say a local page comes before D3, and the client contact must agree in writing.
+- The client contact cannot use it from their own machine.
 - Only the dataset file gets accuracy, because TEST labels exist only for its notes.
 - Adding code changes every run's code hash. The TEST budget therefore follows what was scored, not the run id, so this does not read as a second peek.

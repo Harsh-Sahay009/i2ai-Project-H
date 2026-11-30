@@ -24,5 +24,5 @@ The team has decided that Claude Opus drafts the 200 TEST labels, so that D3 can
 
 - New `src/itemizer/model_labels.py`, `prompts/label_v1.md`, two labeller entries in `config/models.yaml`, and `deliverables/reviewing_test_labels.md`.
 - `bootstrap/labels.py`, `bootstrap/data.py`, `kpi.py`, `acceptance.py` and `cli.py` change.
-- The scope says the team labels the 200 notes and Jake reviews 50, so this goes on the scope change list.
+- The scope says the team labels the 200 notes and the client contact reviews 50, so this goes on the scope change list.
 - VALIDATION is unchanged: people still label it, blind.

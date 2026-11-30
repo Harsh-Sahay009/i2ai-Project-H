@@ -191,7 +191,7 @@ Parameters that would weaken an invariant are not exposed: no flag disables the 
 taxonomy: { version: taxonomy@D1-approved }
 data:
   dataset_class: open_anonymized
-  source_ref: "where the anonymized dataset was released, and Jake's confirmation"
+  source_ref: "where the anonymized dataset was released, and the client contact's confirmation"
 routing:
   route: external
   fallback_order: [local, rules_only]

@@ -3,14 +3,14 @@
 - [ ] 1.1 Implement `itemizer acceptance d3`: end-to-end run on the sample export, Level 1 gate on TEST, evidence summary
 - [ ] 1.2 Implement the client review record with date and evidence hash
 - [ ] 1.3 Implement `itemizer acceptance d4`: one command on a new or synthetic export, 1,500-row timing, workbook sheets, Level 2 gate on TEST
-- [ ] 1.4 (People) Show Jake the prototype and record it (D3)
-- [ ] 1.5 (People) Confirm with Jake that a level is met when the measured value reaches the target, with the interval shown beside it
+- [ ] 1.4 (People) Show the client contact the prototype and record it (D3)
+- [ ] 1.5 (People) Confirm with the client contact that a level is met when the measured value reaches the target, with the interval shown beside it
 
 ## 2. Client requests
 
 - [ ] 2.1 Create `deliverables/requests.yaml` with item, owner, date asked and status
 - [ ] 2.2 (People) Ask PPG for current minutes per dispute and monthly dispute volume
-- [ ] 2.3 (People) Obtain Jake's written agreement to the Web UI and confirmation of the dataset
+- [ ] 2.3 (People) Obtain the client contact's written agreement to the Web UI and confirmation of the dataset
 
 ## 3. D5 report
 

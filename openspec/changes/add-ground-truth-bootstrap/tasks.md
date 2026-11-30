@@ -1,7 +1,7 @@
 ## 1. Setup
 
 - [x] 1.1 Create `pyproject.toml` if missing and the `itemizer.bootstrap` package with the standalone `itemizer gt` CLI and JSONL command log
-- [ ] 1.2 (People) Add the file's public link and Jake's confirmation to `data.source_ref`
+- [ ] 1.2 (People) Add the file's public link and the client contact's confirmation to `data.source_ref`
 - [ ] 1.3 (People) Name the two labellers and the client reviewer
 
 ## 2. Profile and split
@@ -19,7 +19,7 @@
 - [x] 3.3 Implement `gt approval-doc`: about two pages with definitions and real examples, kept out of Git
 - [x] 3.4 Implement `gt record-approval` with approver role, date and evidence file hash
 - [ ] 3.5 (People) Edit the draft; merge or split categories until each has a clear definition
-- [ ] 3.6 (People) Send the document to Jake and obtain written approval
+- [ ] 3.6 (People) Send the document to the client contact and obtain written approval
 - [ ] 3.7 (People) If a model-written draft is wanted, set an API key and run `gt draft-taxonomy --send` once, which also confirms the live call
 
 ## 4. D2 tooling
@@ -35,7 +35,7 @@
 
 - [ ] 5.1 Two labellers label the same 50 TEST notes separately, without seeing tool output
 - [ ] 5.2 Label the other 150 TEST notes, and spot-check 15
-- [ ] 5.3 Jake or a PPG accountant reviews all 50 double-labelled notes and resolves disagreements
+- [ ] 5.3 the client contact or a PPG accountant reviews all 50 double-labelled notes and resolves disagreements
 - [ ] 5.4 Seal TEST
 - [ ] 5.5 Label VALIDATION without tool output, at least `split.min_validation_notes` notes
 - [ ] 5.6 Label TRAIN, with LLM suggestions allowed and recorded

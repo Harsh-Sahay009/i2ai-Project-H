@@ -16,7 +16,7 @@ The initial stopped passes and transport diagnostics are preserved privately. Ca
 
 ## Resume after quota permits
 
-From `/Users/harshsahay/.codex/workspaces/i2ai-Project-H`:
+From `<local checkout of i2ai-Project-H>`:
 
 ```bash
 .venv/bin/python -m itemizer.independent --experiment gemini-free-v2 --run

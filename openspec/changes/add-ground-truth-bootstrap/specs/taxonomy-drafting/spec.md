@@ -42,7 +42,7 @@ The command SHALL only write the prompt unless `--send` is given, and a draft lo
 ### Requirement: Approval document
 The system SHALL generate a document of about two pages listing each category with its definition and real examples, for the client owner to approve.
 
-#### Scenario: Document for Jake
+#### Scenario: Document for the client contact
 - **WHEN** the operator runs `gt approval-doc`
 - **THEN** the document is written under the data root and not under the Git working tree
 
@@ -50,5 +50,5 @@ The system SHALL generate a document of about two pages listing each category wi
 The system SHALL tag a taxonomy as `taxonomy@D1-approved` only with an approval record holding the approver role, the date and the hash of the evidence file, and labels made against a draft SHALL be marked provisional.
 
 #### Scenario: Labelling before approval
-- **WHEN** labelling starts before Jake approves
+- **WHEN** labelling starts before the client contact approves
 - **THEN** the labels are marked provisional, and sealing requires the approved version or a published mapping to it

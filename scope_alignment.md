@@ -70,7 +70,7 @@ The team reports:
 
 * The architecture folder has been reviewed and is the source of truth.
 * The UI should be HTML, not Streamlit.
-* Course and atlas work are internal check-ins that Jake does not need to approve.
+* Course and atlas work are internal check-ins that the client contact does not need to approve.
 * PPG data is open this time, so there are no privacy concerns.
 * A clear train / validation / test split is needed.
 
@@ -86,7 +86,7 @@ Three of these contradict the architecture folder, so this check treats it as th
 
 | Finding | Status |
 |---|---|
-| §1 Jake's approval of course and atlas work | Closed, except the skill folder and MCP tools that `docs/08` §8.6 hands to PPG. Those are not internal if they are delivered. |
+| §1 the client contact's approval of course and atlas work | Closed, except the skill folder and MCP tools that `docs/08` §8.6 hands to PPG. Those are not internal if they are delivered. |
 | §1 and §2 Size and schedule | **Open.** Internal work still has to be built. D3 is 3 days away. |
 | §3.1 Real quotes in Git | Closed if open data is confirmed. |
 | §3.2 Test set used to choose candidates | Closed by the split below. |
@@ -172,7 +172,7 @@ Grouping is by each change's main purpose. Some changes span two groups: run man
 **94 of 228 tasks (41%) trace to neither the scope nor the UI.** `docs/01-overview.md` flags only the UI as a scope change. Two additions matter most:
 
 * **New items handed to PPG.** `docs/08` §8.6 gives PPG a skill folder and MCP analyst tools. Neither is in D1-D5, so the approval rule ("changes after approval are agreed in writing") may apply to them as well.
-* **Course work the client has not seen.** The course requirements may be legitimate, but they are absent from the document Jake is asked to sign. The team and Jake could be working from different ideas of the project.
+* **Course work the client has not seen.** The course requirements may be legitimate, but they are absent from the document the client contact is asked to sign. The team and the client contact could be working from different ideas of the project.
 
 ## 2. Size and schedule
 
@@ -193,12 +193,12 @@ Tasks such as "OIDC login, domain allowlist, role map and session timeout" or "H
 | 2 | Test set "is never used to tune the tool" | The promotion gate rejects candidates on TEST results, returning point estimates per metric and stratum, up to 5 evaluations per milestone (`level-gates`, `promotion-gate`). | Choosing between candidates using TEST results is tuning, even with aggregates only. |
 | 3 | About 3 hours of PPG time in total | `review.weekly_capacity_rows` = 60. At the spec's own 90 seconds per row that is 1.5 hours per week, or about 6 hours by 3 Dec. | Approval rate, audit disagreement and minutes per dispute all depend on time nobody has budgeted. |
 | 4 | Three outcomes; "no charge stated" counts as Verified | The contract has a fourth value, `no_charge_stated`, while the coverage formula counts only Verified + Discrepancy (`docs/04` §4.5). | Coverage can come out too low, depending on how the code reads this. |
-| 5 | Jake or a PPG accountant reviews the 50 double-labelled notes | The spec sends only disagreements to the client owner. | D2's done-when condition is not met as specified. |
-| 6 | Without Jake's approval: local model or mask names | External use needs approval **and** masking. | Stricter than the scope and safe, but it removes an option the scope allows. |
+| 5 | The client contact or a PPG accountant reviews the 50 double-labelled notes | The spec sends only disagreements to the client owner. | D2's done-when condition is not met as specified. |
+| 6 | Without the client contact's approval: local model or mask names | External use needs approval **and** masking. | Stricter than the scope and safe, but it removes an option the scope allows. |
 
 ## 4. "Meets Level 1 / Level 2" is not defined the same way
 
-**Resolved by the team on 2 Nov (Option A), pending Jake's confirmation.** A level passes when each measured value reaches its target and invariant violations are 0, and the interval and n are shown beside each value. The earlier "inconclusive" result is gone.
+**Resolved by the team on 2 Nov (Option A), pending the client contact's confirmation.** A level passes when each measured value reaches its target and invariant violations are 0, and the interval and n are shown beside each value. The earlier "inconclusive" result is gone.
 
 The earlier rule was the problem. The scope sets accuracy at 95% or higher and accepts about ±3 points of precision, but a clean pass with a Wilson interval would have needed 197 of 200 (98.5%). At 100 covered notes it would have needed 100 of 100.
 
@@ -208,9 +208,9 @@ The earlier rule was the problem. The scope sets accuracy at 95% or higher and a
 |---|---|
 | D5 report (8-12 pages) | No task or change writes it. |
 | D5 "reader outside the team can rerun the tool" | The rerun restores artifacts from an encrypted volume an outsider cannot reach. `docs/10` plans a README quickstart on synthetic data, but nothing ties it to D5 or says what an outside reader can reproduce. |
-| D1 content and Jake's sign-off | Tasks build the schema and validator only. Nothing writes the categories or obtains approval. |
+| D1 content and the client contact's sign-off | Tasks build the schema and validator only. Nothing writes the categories or obtains approval. |
 | D2 labelling (200 notes) | Tasks build the tooling only. Nothing covers the labelling itself. |
-| D3 "Jake has seen it" | No task. |
+| D3 "the client contact has seen it" | No task. |
 | Requests to PPG: current minutes per dispute, monthly volume, a fresh month | Listed as open questions only, with no task or owner. |
 | Level 3 cost-driver summary by carrier and category | Not found in any doc or spec. It is a stretch goal, but the omission is silent. |
 | Per-carrier coverage and accuracy (claimed in `docs/08` §8.4) | No KPI or dashboard spec or task mentions carriers. |
@@ -222,7 +222,7 @@ The earlier rule was the problem. The scope sets accuracy at 95% or higher and a
 | **Agent Trace Viewer has no spec or task** | `docs/10` calls it "the creative centrepiece" of the website demo, and the DSL has it as a Web UI component. `add-web-ui` lists 10 components, leaves it out, and has no task for it. |
 | KPI View has a task but no requirement | Task 4.4 exists; none of the 5 UI specs mention it. |
 | Demo mode has no task | `add-synthetic-data-generator` lists "add-web-ui demo mode" as a consumer, and the website demo uploads a synthetic export, but `add-web-ui` never mentions synthetic data or a demo. No spec says how demo data is kept apart from PPG data on the server. |
-| Three blockers are still open | Jake's written agreement, PPG sign-in (OIDC or guest accounts), and CMU VM availability and data rules (`add-web-ui/design.md`). All three depend on people outside the team. |
+| Three blockers are still open | The client contact's written agreement, PPG sign-in (OIDC or guest accounts), and CMU VM availability and data rules (`add-web-ui/design.md`). All three depend on people outside the team. |
 | Review pages depend on reviewers who may not exist | See conflict 3. If PPG cannot reach the server, the UI measures nothing from accountants. |
 | Fallback work is duplicated | Excel review, adjudication and labelling workbooks sit alongside the UI pages, and the static dashboard alongside the KPI View. Both are specified in full. |
 | "Approve" wording | The review button and "approval rate" sit close to the payment decision the scope excludes. The Action Guard blocks the same language from the agent. Consider "accept". |
@@ -272,7 +272,7 @@ The fix pass below is done; the changes are uncommitted. A Goldfish review of th
 **Not fixable by editing documents; the team and client must decide:**
 
 1. Which tasks are cut, reduced or moved after 3 Dec, given that D3 is 3 days away.
-2. ~~What "meets Level N" means when the interval contains 95%.~~ Resolved: Option A, in section 4. Jake still has to confirm it (`deliverables/requests.yaml`).
+2. ~~What "meets Level N" means when the interval contains 95%.~~ Resolved: Option A, in section 4. The client contact still has to confirm it (`deliverables/requests.yaml`).
 3. Where the PPG reviewer hours come from, or how far the review queue shrinks.
 4. Whether the skill folder and MCP tools are really handed to PPG.
 5. Which output table to use, and whether Level dollars keep counting repeated-invoice rows.

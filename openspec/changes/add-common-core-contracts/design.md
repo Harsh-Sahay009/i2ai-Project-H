@@ -27,4 +27,4 @@ Placement: **common core**. Position: **owned** (item schema, invariants) and **
 
 ## Open Questions
 
-- Does PPG need CAD support, or only USD? `US/CAN` says US on every row, but 13 notes mention Canadian taxes and none state a currency. (Default USD; enum allows CAD; ask Jake.)
+- Does PPG need CAD support, or only USD? `US/CAN` says US on every row, but 13 notes mention Canadian taxes and none state a currency. (Default USD; enum allows CAD; ask the client contact.)

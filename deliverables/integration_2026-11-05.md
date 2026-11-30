@@ -1,6 +1,6 @@
 # Integration and received-label review — 5 November 2026
 
-Local branch: `codex/integrate-latest`, based on upstream `main` at `5720718`, with the readiness changes from `9e3a406` retained. Nothing is pushed or merged into remote main by this work. The reliable working copy is `/Users/harshsahay/.codex/workspaces/i2ai-Project-H`; the prior Desktop checkout remains intact.
+Local branch: `codex/integrate-latest`, based on upstream `main` at `5720718`, with the readiness changes from `9e3a406` retained. Nothing is pushed or merged into remote main by this work. The reliable working copy is `<local checkout of i2ai-Project-H>`; the prior Desktop checkout remains intact.
 
 ## Integrated behavior
 

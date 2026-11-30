@@ -5,7 +5,7 @@ The other changes build components, but no task checks that D3 and D4 meet their
 ## What Changes
 
 - `itemizer acceptance d3` and `itemizer acceptance d4`: run the checks from the scope and write an evidence summary.
-- Record that Jake has seen the prototype, with the date and evidence.
+- Record that the client contact has seen the prototype, with the date and evidence.
 - Track the requests to PPG: current minutes per dispute, monthly dispute volume, and confirmation of the dataset.
 - Generate the D5 tables from KPI snapshots, with honest labels, error examples and rerun instructions. The team writes the prose.
 - Verify the rerun instructions with a dry run by someone who did not write them.

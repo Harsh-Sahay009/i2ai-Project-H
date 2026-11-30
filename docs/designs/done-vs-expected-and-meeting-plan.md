@@ -14,9 +14,9 @@
 
 | Deliverable | Due | Result today | What is missing |
 |---|---|---|---|
-| D1 Category list | 15 Oct, 19 days late | Not met | The team's edit and Jake's written approval |
+| D1 Category list | 15 Oct, 19 days late | Not met | The team's edit and the client contact's written approval |
 | D2 Locked test set | 22 Oct, 12 days late | Not met | Every label is an unchecked Opus draft, and no person has labelled or reviewed anything |
-| D3 Prototype | 5 Nov, 2 days away | 1 of 3 conditions | A Level 1 result on real labels, and Jake seeing it |
+| D3 Prototype | 5 Nov, 2 days away | 1 of 3 conditions | A Level 1 result on real labels, and the client contact seeing it |
 | D4 Final tool | 3 Dec | Mostly built, not accepted | A run on a real new export, a real Level 2 result and the D4 check |
 | D5 Report | 3 Dec | Not started | The whole report |
 
@@ -25,8 +25,8 @@
 Three things stand between today and the 5 November review. None of them is a coding task.
 
 1. **The accuracy figure does not yet show accuracy.** Opus wrote all 200 labels, and the tool runs on Opus, so 99.3% mostly shows Opus agreeing with itself.
-2. **Notes went to an external AI without the approval the scope requires.** The scope says this "continues only with Jake's written approval", and otherwise the team uses a local model or masks names first. All 729 notes have gone to the API, unmasked, on the team's understanding that the file is open. The notes hold 15 email addresses and at least 42 phrases that look like names. Nothing in the repo shows a request has been sent.
-3. **No scope change has been agreed.** The scope says changes "are agreed in writing". Apart from the team's report that Jake approved Opus labels, the repo records no answer to any of the five changes on the scope page. The page is still private, and every entry in `deliverables/requests.yaml` shows `asked: null`.
+2. **Notes went to an external AI without the approval the scope requires.** The scope says this "continues only with the client contact's written approval", and otherwise the team uses a local model or masks names first. All 729 notes have gone to the API, unmasked, on the team's understanding that the file is open. The notes hold 15 email addresses and at least 42 phrases that look like names. Nothing in the repo shows a request has been sent.
+3. **No scope change has been agreed.** The scope says changes "are agreed in writing". Apart from the team's report that the client contact approved Opus labels, the repo records no answer to any of the five changes on the scope page. The page is still private, and every entry in `deliverables/requests.yaml` shows `asked: null`.
 
 ## Goals
 
@@ -48,7 +48,7 @@ Three things stand between today and the 5 November review. None of them is a co
 | Each has a definition | All 20 do | Met |
 | Each has real examples | 1 or 2 each | Met |
 | About two pages | About 500 words, so closer to one page | Met, not checked as a printed page |
-| Jake approves in writing | No approval is recorded, and the draft is unchanged since I wrote it | **Not met** |
+| The client contact approves in writing | No approval is recorded, and the draft is unchanged since I wrote it | **Not met** |
 
 I wrote this draft during a session. The `gt draft-taxonomy --send` path has never run live.
 
@@ -60,12 +60,12 @@ I wrote this draft during a session. The `gt draft-taxonomy --send` path has nev
 | Half single-charge, half multi-charge or large | 103 and 97 | Met |
 | About 300 charges | 279 | Met |
 | Notes carry their **correct** charges | Unknown: all 200 are unchecked drafts | **Not shown** |
-| Two people label 50 notes, blind to tool output | Two Opus passes, and no people. Waived, by the team's report of Jake's approval, with no written reply on file | **Waived, not yet in writing** |
-| Jake or a PPG accountant reviews those 50 | No review is recorded | **Not met** |
+| Two people label 50 notes, blind to tool output | Two Opus passes, and no people. Waived, by the team's report of the client contact's approval, with no written reply on file | **Waived, not yet in writing** |
+| The client contact or a PPG accountant reviews those 50 | No review is recorded | **Not met** |
 | All disagreements resolved | Zero between the Opus passes, which is weak evidence | **Not met as written** |
 | Never used to tune the tool | Held so far: only aggregate scores have been read | Met so far |
 
-**A route I closed.** Now that TEST is frozen, `gt import-labels` refuses `label_A`, `label_B` and `label_single`. So two people cannot import blind labels for the 50 notes. The review workbook is not a substitute, because it shows Opus's label to the reader. The team reports that Jake approved Opus labels replacing the two blind labellers (Decision 2), so no route is being built. CR-5 on the scope page must say the condition is waived, and his written reply is still needed.
+**A route I closed.** Now that TEST is frozen, `gt import-labels` refuses `label_A`, `label_B` and `label_single`. So two people cannot import blind labels for the 50 notes. The review workbook is not a substitute, because it shows Opus's label to the reader. The team reports that the client contact approved Opus labels replacing the two blind labellers (Decision 2), so no route is being built. CR-5 on the scope page must say the condition is waived, and their written reply is still needed.
 
 ### D3. Prototype for review
 
@@ -73,7 +73,7 @@ I wrote this draft during a session. The `gt draft-taxonomy --send` path has nev
 |---|---|---|
 | Runs end to end on the sample export | 1,347 rows in 3.2 minutes | Met |
 | Meets Level 1 on the test set | Numbers pass, against unchecked drafts | **Not shown** |
-| Jake has seen it | No review is recorded | **Not met** |
+| The client contact has seen it | No review is recorded | **Not met** |
 | About 1,000 lines of Python | 4,910, plus 6,753 lines of tests | Over, and disclosed on the scope page |
 
 ### D4. Final itemization tool
@@ -125,7 +125,7 @@ Zero rate × quantity items could mean the file has no such notes, or that Opus 
 | Coverage, as the scope defines it | 99.0% | 99.1% |
 | Verified or no charge stated, so accepted without reading | 82.1% | 50.0% |
 
-We meet the wording, and Jake may read 99.1% as work he is spared. Half the dollars still need an accountant.
+We meet the wording, and the client contact may read 99.1% as work they are spared. Half the dollars still need an accountant.
 
 **Accuracy leaves some disagreement out.** It counts covered notes only, so 195 of 200. The tool marked 0 of 729 notes as stating no charge, while the labels mark 3 of the 200 TEST notes that way. The five uncovered notes are the likely place for those three, and I have not checked this.
 
@@ -142,7 +142,7 @@ We meet the wording, and Jake may read 99.1% as work he is spared. Half the doll
 | Expected | Actual | Result |
 |---|---|---|
 | Data stays on team accounts, and is not published | Git history scanned before the push: no note text, key or data file | Met |
-| External AI only with Jake's written approval | Sent without it | **Not met** |
+| External AI only with the client contact's written approval | Sent without it | **Not met** |
 | Fresh month requested, or results reported as in-sample | Reported as in-sample. The request is not tracked | Partly met |
 | No cost to PPG | About $8 of API use, on the team's key | Met |
 | About three hours of PPG time | None recorded. CR-1 puts it all around one session | Open |
@@ -165,7 +165,7 @@ We meet the wording, and Jake may read 99.1% as work he is spared. Half the doll
 
 ## Course requirements
 
-These are internal, so Jake does not approve them, but they are still expected of the team. `architecture/docs/10-course-requirements.md` gives no dates.
+These are internal, so the client contact does not approve them, but they are still expected of the team. `architecture/docs/10-course-requirements.md` gives no dates.
 
 | Requirement | Actual | Result |
 |---|---|---|
@@ -183,22 +183,22 @@ These are internal, so Jake does not approve them, but they are still expected o
 
 ## The strongest counter-arguments
 
-**"D3 is nearly done, because the software works."** It is the weakest reading. Two of D3's three conditions need people, not code: labels someone has checked, and Jake seeing it. The repo shows neither has started, and 2 days remain.
+**"D3 is nearly done, because the software works."** It is the weakest reading. Two of D3's three conditions need people, not code: labels someone has checked, and the client contact seeing it. The repo shows neither has started, and 2 days remain.
 
-**"Show Jake the 99.3% and explain the caveat."** This is defensible only if the caveat comes first. A client who remembers one number will remember 99.3%, and the page's warning sits above a table that marks each condition as met. The scope says accuracy is measured on a locked test set that people labelled, so this result does not satisfy that condition yet, whatever the caveat says.
+**"Show the client contact the 99.3% and explain the caveat."** This is defensible only if the caveat comes first. A client who remembers one number will remember 99.3%, and the page's warning sits above a table that marks each condition as met. The scope says accuracy is measured on a locked test set that people labelled, so this result does not satisfy that condition yet, whatever the caveat says.
 
 **"Opus's labels are probably right."** They may be. On simple notes they probably are. But nobody has measured it, and the only test available (two Opus passes agreeing on 50 of 50) cannot tell a shared mistake from a right answer. The balance-due rule is a likely shared mistake: both the labeller and the tool follow a rule that TRAIN contradicts on 33 of 51 rows.
 
 ## Open Questions
 
 *   **Kanban board:** what does it show? I need `gh auth refresh -s read:project` to read it.
-*   **5 November:** is a session with Jake booked? Nothing in the repo says so.
+*   **5 November:** is a session with the client contact booked? Nothing in the repo says so.
 *   **Course dates:** when are the demos and the poster due? The agent, tools and guardrails have 0 tasks done, and the plan moved them after D3.
-*   **Balance due (Q-3):** the team keeps the current rule (Decision 1), and Jake's answer is still open. If he decides otherwise, the labels, the prompt and the verified share all change.
+*   **Balance due (Q-3):** the team keeps the current rule (Decision 1), and the client contact's answer is still open. If they decide otherwise, the labels, the prompt and the verified share all change.
 
 ## Technical Plan
 
-The plan closes what can be closed by 5 November, and says what cannot. The team has chosen to show the working prototype and its measurement system at the meeting, and to correct the labels afterwards. **So every figure Jake sees on 5 November rests on unchecked Opus drafts, and the updated figures may be worse.** The page must say this first.
+The plan closes what can be closed by 5 November, and says what cannot. The team has chosen to show the working prototype and its measurement system at the meeting, and to correct the labels afterwards. **So every figure the client contact sees on 5 November rests on unchecked Opus drafts, and the updated figures may be worse.** The page must say this first.
 
 ### Why the order matters
 
@@ -206,15 +206,15 @@ The D3 TEST budget is spent. Anything that changes the prompt, the category list
 
 ```mermaid
 flowchart TD
-    A[Send the scope page to Jake] --> B[Local upload page and small code changes, on their own branches]
+    A[Send the scope page to the client contact] --> B[Local upload page and small code changes, on their own branches]
     B --> C[Code freeze, then one run on all rows, and evaluate]
-    C --> D[5 Nov: Jake sees the prototype and the KPIs on Opus drafts, and approves D1]
-    D --> E{Did Jake change a category?}
+    C --> D[5 Nov: the client contact sees the prototype and the KPIs on Opus drafts, and approves D1]
+    D --> E{Did the client contact change a category?}
     E -- Yes --> F["Rename, then one more run with --extra-peek"]
     E -- No --> G[People check labels, without opening run folders]
     F --> G
     G --> H["itemizer evaluate: free re-score, even if the result falls"]
-    H --> I[Jake reviews the 50 notes]
+    H --> I[The client contact reviews the 50 notes]
     I --> J["gt seal, evaluate, record-review: D1, D2 and D3 close"]
 ```
 
@@ -238,14 +238,14 @@ What each kind of change costs, measured on invented data and on today's run:
 |---|---|---|---|
 | New: the local upload page | Upload an Excel file, watch it run, download the output Excel, see the KPIs. It runs on the presenter's machine, with no accounts and no review pages. Details are in Detailed Implementation | The team wants to show this working at the meeting | No |
 | `src/itemizer/kpi.py` | A run whose answers and result-deciding settings match one already charged counts as a re-score, whatever its code | Otherwise adding the page changes every run's identity, and the status page warns of a second peek that never happened | No |
-| Scope page, ADR 0014, ADR 0011 | CR-2 says the web interface comes after D3, ADR 0014 leaves it out of D3, and the signed scope says none is built. All three change to say a local page comes first. A new ADR records this | Jake must agree in writing, and the record must match | No |
+| Scope page, ADR 0014, ADR 0011 | CR-2 says the web interface comes after D3, ADR 0014 leaves it out of D3, and the signed scope says none is built. All three change to say a local page comes first. A new ADR records this | The client contact must agree in writing, and the record must match | No |
 | `src/itemizer/bootstrap/labels.py`, `src/itemizer/cli.py` | New `gt rename-category <old> <new>`: changes the code in the category list, the imported labels and the frozen labels, keeps each label's `source`, and logs it. It does not count as a correction | Closes the defect above | The list changes, so yes, in the one new run |
 | `src/itemizer/bootstrap/labels.py` | The review pack and its import both refuse while any current label holds a code no longer in the category list, and point to the rename command | Closes the find-and-replace route, which only exists in that state | No |
 | `src/itemizer/kpi.py` | `level_gate` gets a fixed list of levels whose work exists, and reports `work_not_built` for the others, in the code and not in `config/run.yaml` | The snapshot should not say Level 3 passes | No |
 | `src/itemizer/kpi.py`, `src/itemizer/acceptance.py` | Report rows and dollars accepted without reading, beside coverage | The scope's purpose is this figure, not coverage | No |
 | `src/itemizer/kpi.py`, `src/itemizer/acceptance.py` | Report accuracy on person-checked labels only, with its n, and how many checked drafts people changed | The only evidence on whether Opus's labels hold up | No |
 | `deliverables/requests.yaml` | Add PPG's fresh month, and record dates as requests go out | Nothing tracks the likeliest source of a new export | No |
-| Scope page | Add the repeated-invoice row, say what CR-5 does to D2's blind labellers, and share it | Jake cannot agree to what is not listed or cannot be opened | No |
+| Scope page | Add the repeated-invoice row, say what CR-5 does to D2's blind labellers, and share it | The client contact cannot agree to what is not listed or cannot be opened | No |
 | `deliverables/reviewing_test_labels.md` | Add the rename step, and warn against find-and-replace | The instruction file currently has no route for this | No |
 | `README.md` | A quick start, with links to the docs | Two lines today. The repo is also graded, and D5 needs a rerun guide | No |
 
@@ -272,19 +272,19 @@ Each has more than one defensible answer. The options are listed in no order of 
 
 **Decision 5: how upload works at the meeting. Decided: a local upload page,** on the presenter's machine. A command-line demo and a hosted page were the other options.
 
-**Decision 1: a balance due beside listed charges. Decided: keep the current rule.** Q-3 stays on the scope page for Jake. 19 of the 200 TEST notes are this case. On TRAIN, 33 of 51 such rows add up only with the balance added, and 16 add up without it.
+**Decision 1: a balance due beside listed charges. Decided: keep the current rule.** Q-3 stays on the scope page for the client contact. 19 of the 200 TEST notes are this case. On TRAIN, 33 of 51 such rows add up only with the balance added, and 16 add up without it.
 
 | Option | How it works | Trade-off | Fails when |
 |---|---|---|---|
-| Keep the current rule | The balance is a total, and never an item | No code or new run. Flags most of these rows, with a difference equal to the stated balance | Jake expects balances as charges, which his own Sheet1 suggests |
+| Keep the current rule | The balance is a total, and never an item | No code or new run. Flags most of these rows, with a difference equal to the stated balance | The client contact expects balances as charges, which their own Sheet1 suggests |
 | A separate line, counted only if it makes the row add up | The model records the balance on its own line. A fixed rule counts it only when that reaches the disputed amount | Settles 49 of the 51 TRAIN rows. Needs a grammar change, a new run, and those 19 labels changed | A row adds up by coincidence, and is verified when it should be flagged |
 | Always an item | The balance is always a charge line | Simple, and needs a new run and the labels changed | The balance is the total, as on 16 of the 51 rows, which then get flagged wrongly |
 
-**Decision 2: D2's two blind labellers. Decided: waived.** The team reports that Jake approved Opus labels replacing the two blind labellers. The team still checks the labels and Jake still reviews the 50. His written reply is still needed as evidence, and the repo does not hold it yet.
+**Decision 2: D2's two blind labellers. Decided: waived.** The team reports that the client contact approved Opus labels replacing the two blind labellers. The team still checks the labels and the client contact still reviews the 50. His written reply is still needed as evidence, and the repo does not hold it yet.
 
 | Option | How it works | Trade-off | Fails when |
 |---|---|---|---|
-| Ask Jake to waive it in CR-5 | People check Opus's labels, and Jake reviews the 50 | No code, and it is the fastest | Jake refuses. A reader of an existing label also tends to accept it |
+| Ask the client contact to waive it in CR-5 | People check Opus's labels, and the client contact reviews the 50 | No code, and it is the fastest | The client contact refuses. A reader of an existing label also tends to accept it |
 | Two people label the 50 notes blind | They use the blank packs, which still exist, and a new command imports them and compares them with the frozen labels | Meets the scope's wording, and gives the first real measure of Opus against people. Needs code, and 2 people for part of 2 days | There is not enough time before 5 November |
 | Do it after 5 November | Waive it for the review, and do the second option before D4 | The review goes ahead, and the gap closes later | The team runs out of time in December, or tool output has been seen by then |
 
@@ -292,10 +292,10 @@ Each has more than one defensible answer. The options are listed in no order of 
 
 | Option | How it works | Trade-off | Fails when |
 |---|---|---|---|
-| Keep marking them `discrepancy` | The current setting | Protects against paying twice. Accepted dollars stay at 50.0% | Jake wants the scope's definition of verified |
+| Keep marking them `discrepancy` | The current setting | Protects against paying twice. Accepted dollars stay at 50.0% | The client contact wants the scope's definition of verified |
 | Mark them `verified`, and keep the `repeated` column | Set `review.repeated_invoice_policy: none`. No model calls | Accepted dollars rise to 82.6%, and it matches the scope's wording | An accountant filters on `verified` and pays a repeat |
 
-**Decision 4: what Jake sees on 5 November. Decided: all figures, with the caveat first,** and updated results after the labels are corrected, even if they are worse.
+**Decision 4: what the client contact sees on 5 November. Decided: all figures, with the caveat first,** and updated results after the labels are corrected, even if they are worse.
 
 | Option | How it works | Trade-off | Fails when |
 |---|---|---|---|
@@ -324,9 +324,9 @@ No brainstorm file exists for this work, so these come from the ADRs and from de
 
 These have not been put to you, so they are not rejected. Both change the plan if they turn out to be the right call.
 
-**Asking Jake to move the D3 review.** The plan assumes 5 November holds. D1 and D2 are already 19 and 12 days late, and the scope's final delivery is not until 3 December. A review a few days later could show accuracy on labels people have checked, rather than a caveat. The counter-argument is that the scope makes 5 November the minimum commitment, and asking again may cost more trust than a provisional figure. CR-1 already asks him to accept one schedule change.
+**Asking the client contact to move the D3 review.** The plan assumes 5 November holds. D1 and D2 are already 19 and 12 days late, and the scope's final delivery is not until 3 December. A review a few days later could show accuracy on labels people have checked, rather than a caveat. The counter-argument is that the scope makes 5 November the minimum commitment, and asking again may cost more trust than a provisional figure. CR-1 already asks them to accept one schedule change.
 
-**What happens if Jake refuses external AI (CR-3).** The plan assumes he agrees, but the scope's stated alternative is a local model or masked names. All of today's results came from Opus, so a refusal means a new run on another model, and new labels too if the drafts must also come from that model. The Ollama adapter has never run against a real server, and masking is not built. So the fallback the scope promises does not exist today, and the plan has no time set aside for it.
+**What happens if the client contact refuses external AI (CR-3).** The plan assumes they agree, but the scope's stated alternative is a local model or masked names. All of today's results came from Opus, so a refusal means a new run on another model, and new labels too if the drafts must also come from that model. The Ollama adapter has never run against a real server, and masking is not built. So the fallback the scope promises does not exist today, and the plan has no time set aside for it.
 
 ## Detailed Implementation
 
@@ -410,12 +410,12 @@ Every code change goes on its own branch from `main`, through the clean-export c
 
 | File | Change | Why |
 |---|---|---|
-| `deliverables/requests.yaml` | Add PPG's fresh month and Jake's written reply on Opus labels. Record dates as requests go out | Both are untracked |
+| `deliverables/requests.yaml` | Add PPG's fresh month and the client contact's written reply on Opus labels. Record dates as requests go out | Both are untracked |
 | `deliverables/meeting_2026-11-05.md` (new) | The order of the demo, what to say first, the rehearsal below, and the fallback to the command line | The plan needs to be usable without this conversation |
 | `README.md` | What the project is, install, a quick start, links to the docs | Two lines today |
 | `openspec/changes/add-d3-thin-path/live-check.md` | The new run's figures | Keeps the record current |
 
-**Not in the repo:** the scope page. CR-2 changes to say a local page comes before D3. CR-5 states that the two blind labellers are waived. It adds the repeated-invoice row, and the D3 summary's accepted-without-reading figures. You then share it, because Jake cannot open it until you do.
+**Not in the repo:** the scope page. CR-2 changes to say a local page comes before D3. CR-5 states that the two blind labellers are waived. It adds the repeated-invoice row, and the D3 summary's accepted-without-reading figures. You then share it, because the client contact cannot open it until you do.
 
 **Files that deliberately do not change.**
 
@@ -430,7 +430,7 @@ Each step is a check that must pass, and any failure is fixed or moves the demo 
 1.  `itemizer run` from a clean commit, then `itemizer evaluate`. The ledger reads `rescored`, and the page carries no extra-peek warning.
 2.  Upload the AutoPay file through the page, **with the network off**. It must finish from the cache, make no model calls, and give the same workbook hash as step 1.
 3.  Open the downloaded workbook **in real Excel**, which no one has done yet.
-4.  Read the status page as Jake would. The caveat comes first, and the figures match `live-check.md`.
+4.  Read the status page as the client contact would. The caveat comes first, and the figures match `live-check.md`.
 5.  Upload a small file of invented notes with the network on, and confirm the progress, the output, and that no accuracy is shown.
 6.  Correct one label through the review workbook, re-score, confirm the figure changes, then **undo that correction by correcting it back**. This changes a frozen label, so the rehearsal must use a copy of `data/`.
 
@@ -441,6 +441,6 @@ Each step is a check that must pass, and any failure is fixed or moves the demo 
 | A new real file holds an email or a name | The scan stops it before any call, and the page shows a count | Expected behaviour. Say so in the demo, and use the AutoPay file |
 | The team sees tool answers on TEST notes at the meeting | They could follow them when checking labels afterwards | Small, because the review workbook already shows Opus's label and the two agree on 192 of 195 covered notes. Reviewers still judge from the note, and those few disagreements matter most |
 | An outage during a new-file upload | Notes go to Review, and the page shows the reason | The AutoPay file comes from the cache, and works offline |
-| The page only runs on the presenter's machine | Jake cannot try it himself | Accepted in Decision 5 |
-| Jake refuses external AI at the meeting | Today's results stop being usable, and the fallback does not exist | Ask for CR-3 before the meeting, not during it |
+| The page only runs on the presenter's machine | The client contact cannot try it himself | Accepted in Decision 5 |
+| The client contact refuses external AI at the meeting | Today's results stop being usable, and the fallback does not exist | Ask for CR-3 before the meeting, not during it |
 

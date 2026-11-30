@@ -4,7 +4,7 @@ Component: Web UI (ADR 0007, ADR 0011), the upload, monitor and results part onl
 
 Authority: **recommend**. The page shows what the tool proposes, and never decides payment.
 
-The signed scope says the project will not build a user interface, so CR-2 on the scope page needs Jake's written agreement.
+The signed scope says the project will not build a user interface, so CR-2 on the scope page needs the client contact's written agreement.
 
 ## Goals / Non-Goals
 
