@@ -1,8 +1,8 @@
-# Deploy the agent demo to Hugging Face Spaces
+# Deploy the agent demo
 
 The app is `space/app.py` (Gradio). `space/build_space.py` assembles a self-contained Space folder from this repo: the app, the `itemizer` source, the agent prompt, the category list without note fingerprints, the synthetic notes, the recorded Claude Haiku turns and the evaluation summaries. It copies no client data (the repo holds none), and it refuses to finish if a spreadsheet or `.env` file ends up in the target.
 
-Smoke-tested locally on 2026-11-30 with gradio 6.32.0 and Python 3.12. Replay, rules-planner and failing-model modes ran through the Gradio client API. Replay refused an unrecorded note, and live mode refused without a secret. **Not yet deployed:** the team member who owns the Hugging Face account does the steps below.
+Smoke-tested locally on 2026-11-30 with gradio 6.32.0 and Python 3.12. Replay, rules-planner and failing-model modes ran through the Gradio client API. Replay refused an unrecorded note, and live mode refused without a secret. **Live at <https://i2ai-agent.bottomuplabs.com/>**, self-hosted behind a Cloudflare tunnel in live mode (6 runs per session, USD 2.00 in total); see *Self-hosting behind a tunnel* below. The same bundle can also be deployed as a Hugging Face Space (steps 1–3).
 
 ## 1. Create the Space (once)
 
@@ -58,3 +58,13 @@ uv venv /tmp/space-venv && VIRTUAL_ENV=/tmp/space-venv uv pip install -r space/r
 ```
 
 The app uses the repo's own files when run from `space/`, and the bundled copies when run from a built Space folder.
+
+## Self-hosting behind a tunnel
+
+How the current deployment runs:
+
+1. Build the bundle outside the repo: `uv run python space/build_space.py ~/i2ai_itemizer-space`, then create its venv: `uv venv -p 3.12 .venv && VIRTUAL_ENV=$PWD/.venv uv pip install -r requirements.txt`.
+2. Start it on `127.0.0.1:7860` with `CLAUDE_API_KEY` (or `ANTHROPIC_API_KEY`) in the environment, plus `ITEMIZER_LIVE_RUNS_PER_SESSION=6` and `ITEMIZER_LIVE_USD_TOTAL=2.00`. Bind to `127.0.0.1` only.
+3. Add an ingress rule to the Cloudflare tunnel config (`hostname: <name>` → `service: http://127.0.0.1:7860`), run `cloudflared tunnel route dns <tunnel> <name>`, and restart the tunnel.
+
+The app is only up while that machine is awake and both processes run. The spend cap resets when the app restarts.

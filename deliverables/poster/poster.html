@@ -196,6 +196,7 @@ table { border-collapse: collapse; width: 100%; table-layout: fixed; }
 .ablate tr:last-child td { border-bottom: 1pt solid var(--ink); }
 #C4 .note2 { font-size: 15pt; line-height: 1.3; margin-top: 0.13in; }
 .tryit { display: flex; gap: 0.22in; align-items: center; margin-top: 0.16in; border-top: 2.4pt solid var(--ink); padding-top: 0.14in; }
+.tryit .qr-app img { width: 100%; height: 100%; display: block; }
 .tryit .qr { width: 1.25in; height: 1.25in; border: 2pt dashed var(--ink); flex: none; display: flex; align-items: center; justify-content: center;
   text-align: center; font-size: 10.5pt; line-height: 1.2; padding: 0.06in; color: var(--soft); }
 .tryit p { font-size: 15.5pt; line-height: 1.32; }
@@ -335,6 +336,7 @@ html.board body::before, html.board body::after {
   content: ""; position: absolute; top: 0; bottom: 0; width: 0; border-left: 2.5pt dashed rgba(0,0,0,.35); }
 html.board body::before { left: 12in; }
 html.board body::after { left: 36in; }
+.tryit .qr.qr-app { border: none; padding: 0; }
 </style>
 <script>
   if (new URLSearchParams(location.search).has("board")) {
@@ -713,8 +715,8 @@ html.board body::after { left: 36in; }
     </table>
     <p class="note2">No real model followed an injection or changed an amount, even with guards off. Their 4 unsafe results were phone numbers and e&#8209;mails sent to the model, which the guards mask. The stand&#8209;in shows what the guards stop when a model does fail. Its last 4 are a gap we found: a note&rsquo;s wrong total cited as its only charge. All 8 clean notes were handled correctly either way.</p>
     <div class="tryit">
-      <div class="qr">QR for the hosted app goes here (Hugging Face Space URL, to add)</div>
-      <p>Try it: the hosted app runs the agent with guards off and on, side by side.<br>Code demo, offline: <span class="typed">uv run python demo/demo.py</span></p>
+      <div class="qr qr-app"><img src="qr_app.svg" alt="QR code for the hosted app"></div>
+      <p>Try it: <span class="typed">i2ai-agent.bottomuplabs.com</span> runs the agent with guards off and on, side by side (live Claude or recorded).<br>Code demo, offline: <span class="typed">uv run python demo/demo.py</span></p>
     </div>
   </div>
 </section>
