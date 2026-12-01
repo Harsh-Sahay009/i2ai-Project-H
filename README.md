@@ -149,7 +149,7 @@ uv run itemizer agent tools --lint         # the tools, their schemas and the do
 uv run itemizer agent eval --fault-injection --out /tmp/eval   # the with/without-guardrails run, free
 ```
 
-**Hosted app (vibe coding).** [`space/app.py`](space/app.py) is a Gradio app built with Claude Code. Pick or paste a synthetic note, and choose who plays the model: recorded Claude, a rules planner, a stand-in that obeys the attack, or live Claude when a key is set. Then watch the agent plan and act with guardrails off and on, side by side: every tool call, guard decision, item and reconciliation. It is live at <https://i2ai-agent.bottomuplabs.com/>, with live Claude Haiku capped at 6 runs per session and USD 2.00 in total. Deployment notes are in [`space/DEPLOY.md`](space/DEPLOY.md).
+**Hosted app (vibe coding).** [`space/app.py`](space/app.py) is a Gradio app built with Claude Code. Pick or paste a synthetic note, and choose who plays the model: recorded Claude, a rules planner, a stand-in that obeys the attack, or live Claude when a key is set. Then watch the agent plan and act with guardrails off and on, side by side: every tool call, guard decision, item and reconciliation. It is live at <https://i2ai-agent.bottomuplabs.com/>, with live Claude Haiku capped at 6 runs per session and USD 2.00 in total.
 
 ![The hosted app](space/screenshot.png)
 
