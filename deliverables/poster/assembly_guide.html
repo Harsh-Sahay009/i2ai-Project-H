@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freight Invoice Itemizer: poster assembly guide</title>
+<style>
+@page { size: 11in 8.5in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { width: 11in; height: 8.5in; padding: 0.5in; font: 500 11pt/1.35 "Avenir Next", "Helvetica Neue", Arial, sans-serif; color: #000;
+  display: grid; grid-template-columns: 7.3in 1fr; column-gap: 0.35in; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h1 { font: 600 19pt/1.15 "Avenir Next", sans-serif; margin: 0 0 0.16in; letter-spacing: -0.01em; }
+ol { margin: 0; padding-left: 1.25em; }
+li { margin-bottom: 0.1in; }
+svg { width: 7.3in; height: auto; display: block; align-self: center; }
+text { font-family: "Avenir Next", sans-serif; }
+.code { font: 700 2.6px "DIN Condensed", "Avenir Next Condensed", sans-serif; }
+.dim { font-size: 0.72px; font-weight: 500; fill: #575e68; }
+.panel { font-size: 0.85px; font-weight: 600; }
+</style>
+</head>
+<body>
+<!-- drawn in inches: the board is 48 x 36 -->
+<svg viewBox="-1.2 -4.2 50.4 42.6">
+  <rect x="0" y="0" width="48" height="36" fill="#f1efe9" stroke="#000" stroke-width="0.12"/>
+  <path d="M12 0v36M36 0v36" stroke="#000" stroke-width="0.09" stroke-dasharray="0.5 0.35"/>
+  <g fill="#fff" stroke="#000" stroke-width="0.07" id="sheets"></g>
+  <g class="code" text-anchor="middle" id="codes"></g>
+
+  <!-- panel names and widths -->
+  <g class="panel" text-anchor="middle">
+    <text x="6" y="-2.5">Left panel, 12 in</text>
+    <text x="24" y="-2.5">Center panel, 24 in</text>
+    <text x="42" y="-2.5">Right panel, 12 in</text>
+  </g>
+  <g stroke="#000" stroke-width="0.06" fill="none">
+    <path d="M0 -1.6h12M12 -1.6h24M36 -1.6h12M0 -2v0.8M12 -2v0.8M36 -2v0.8M48 -2v0.8"/>
+  </g>
+  <!-- margins -->
+  <g class="dim" text-anchor="middle">
+    <text x="12" y="-0.35">fold</text><text x="36" y="-0.35">fold</text>
+    <text x="6" y="0.68">1 in from the top edge</text>
+    <text x="6" y="35.72">1 in from the bottom edge</text>
+    <text x="24" y="0.68">the two center columns meet on the board&#8217;s center line</text>
+    <text x="24" y="35.72">1 in at each side of the center panel</text>
+    <text x="42" y="0.68">&#189; in at each side</text>
+    <text x="42" y="35.72">&#189; in at each side</text>
+  </g>
+</svg>
+<div>
+  <h1>Putting the poster together</h1>
+  <ol>
+    <li>Print <b>poster_sheets.pdf</b> on 16 letter sheets, landscape, at <b>100%</b> (&ldquo;actual size&rdquo;). Do not use &ldquo;fit to page&rdquo;.</li>
+    <li>Do not trim. The sheets are white like the board, and nothing prints near an edge.</li>
+    <li>Each sheet has its code in the bottom right corner: a letter for the row and a number for the column.</li>
+    <li>Start with <b>A2</b> and <b>A3</b>. Their shared edge sits on the center line of the board, 1&nbsp;in below the top.</li>
+    <li>Work down the center panel. Sheets touch edge to edge, with no gap and no overlap.</li>
+    <li>On each side panel, center the column: &frac12;&nbsp;in from the fold and &frac12;&nbsp;in from the outer edge, level with the center rows.</li>
+  </ol>
+  <p style="margin-top:0.2in;color:#575e68">Each sheet is 11 &times; 8.5 in. Four rows make 34 in of the board&rsquo;s 36 in. The steps of the process read left to right, then down: 1 and 2, 3 and 4, 5 and 6.</p>
+</div>
+<script>
+  const xs = [0.5, 13, 24, 36.5], ys = [1, 9.5, 18, 26.5], rows = "ABCD";
+  const sheets = document.getElementById("sheets"), codes = document.getElementById("codes");
+  const ns = "http://www.w3.org/2000/svg";
+  ys.forEach((y, r) => xs.forEach((x, c) => {
+    const rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("x", x); rect.setAttribute("y", y); rect.setAttribute("width", 11); rect.setAttribute("height", 8.5);
+    sheets.appendChild(rect);
+    const text = document.createElementNS(ns, "text");
+    text.setAttribute("x", x + 5.5); text.setAttribute("y", y + 5.3);
+    text.textContent = rows[r] + (c + 1);
+    codes.appendChild(text);
+  }));
+</script>
+</body>
+</html>

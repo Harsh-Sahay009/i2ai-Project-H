@@ -43,7 +43,7 @@ requests:
     owner: client_owner
     asked: null
     status: open
-  - item: Jake's written reply on Opus drafting the test labels, with the two blind labellers waived
+  - item: the client contact's written reply on Opus drafting the test labels, with the two blind labellers waived
     why: The team reports he approved this, and the scope says changes are agreed in writing. Keep the reply outside Git
     owner: client_owner
     asked: null

@@ -29,4 +29,4 @@ Keep the supplied workbook and all material containing its notes under ignored s
 
 ## Remaining external inputs
 
-Only the workbook is available. Recover Alejandro's original `data/bootstrap`, `data/runs`, `data/kpi`, `data/reports`, and relevant approval records to reproduce his experiment. If unavailable, use the explicitly new reconstruction and perform independent labeling. Jake must resolve balance-due interpretation, data-use approval, category approval and client review; no such decision is recorded on his behalf.
+Only the workbook is available. Recover Alejandro's original `data/bootstrap`, `data/runs`, `data/kpi`, `data/reports`, and relevant approval records to reproduce his experiment. If unavailable, use the explicitly new reconstruction and perform independent labeling. The client contact must resolve balance-due interpretation, data-use approval, category approval and client review; no such decision is recorded on his behalf.

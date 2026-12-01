@@ -25,26 +25,26 @@ Authority: the tool drafts D1 and prepares D2. The client owner approves D1, and
 - **Excel for labelling.** The UI will not exist in time. Each workbook has the note, carrier and disputed amount, with item rows for category (dropdown), amount, evidence quote and derivation, plus a "no charge stated" flag. Each labeller gets a separate file.
 - **Blind by construction.** The pack builder has no input for predictions or suggestions on TEST and VALIDATION packs. A test inspects every generated file.
 - **Labelling rules in every pack.** Notes state the amount in several ways, so the rules are written out. A balance due with no other amount for that charge is the item. A balance due beside listed charges is a total, and the row may be flagged. One amount for several charges uses `combined_charges`. `@$300` beside days is a stated total unless the note gives no total. Spaces can separate thousands.
-- **Who labels what.** 50 notes by two people; 150 notes by one person, with a spot check of 15 by a second person; all 50 double-labelled notes reviewed by Jake or a PPG accountant, whose decision becomes the gold label.
+- **Who labels what.** 50 notes by two people; 150 notes by one person, with a spot check of 15 by a second person; all 50 double-labelled notes reviewed by the client contact or a PPG accountant, whose decision becomes the gold label.
 - **Agreement.** Cohen's kappa on category for matched items, exact match on amounts, item count match. Low agreement means the definitions are unclear, so the fix is to the definitions before sealing.
 - **TRAIN assist.** TRAIN labels may start from LLM suggestions, recorded as such. VALIDATION labels may not, because thresholds are fitted on them.
 - **Versions and telemetry.** Versioned outputs: dataset profile, scan report, split manifest, taxonomy draft, approval record, label files, agreement report, sealed TEST. The episode store does not exist yet, so each command appends who, when, input hashes and output hashes to a JSONL log that is imported later.
 
 ## Schedule
 
-This assumes Jake answers within a day. Nothing is built yet, so it has no slack.
+This assumes the client contact answers within a day. Nothing is built yet, so it has no slack.
 
 | When | Work | Who |
 |---|---|---|
-| 2 Nov | Build and run profile, split and taxonomy draft; edit the draft; send D1 to Jake | Team |
-| 3 Nov | Approve D1; build labelling packs and validator; start labelling | Jake, team |
+| 2 Nov | Build and run profile, split and taxonomy draft; edit the draft; send D1 to the client contact | Team |
+| 3 Nov | Approve D1; build labelling packs and validator; start labelling | The client contact, team |
 | 3–4 Nov | Label 200 TEST notes (the scope estimates 2 to 3 hours); label at least 100 VALIDATION notes and enough TRAIN notes for few-shot examples | Team |
-| 4 Nov | Review the 50 double-labelled notes; resolve disagreements; seal TEST | Jake or a PPG accountant, team |
-| 5 Nov | Level 1 gate on TEST; show Jake the prototype (D3) | Team, Jake |
+| 4 Nov | Review the 50 double-labelled notes; resolve disagreements; seal TEST | The client contact or a PPG accountant, team |
+| 5 Nov | Level 1 gate on TEST; show the client contact the prototype (D3) | Team, the client contact |
 
 ## Risks / Trade-offs
 
-- [Jake is slow to approve D1] → label against the draft, mark those labels provisional, and remap through the version mapping if the list changes.
+- [The client contact is slow to approve D1] → label against the draft, mark those labels provisional, and remap through the version mapping if the list changes.
 - [Rushed labels] → the validator rejects non-verbatim evidence and bad amounts; the agreement report shows weak definitions before sealing.
 - [Pressure to pre-fill TEST labels to save time] → not supported by design. The scope's estimate of 2 to 3 hours makes it unnecessary.
 - [The notes hold names and emails, though the file is public] → the scan reports them, external sends stay blocked until the operator records a decision, and the D1 document quotes around them.
@@ -54,4 +54,4 @@ This assumes Jake answers within a day. Nothing is built yet, so it has no slack
 ## Open Questions
 
 - The public link for the file (ADR 0013).
-- Which two team members label, and whether Jake or a PPG accountant does the review.
+- Which two team members label, and whether the client contact or a PPG accountant does the review.

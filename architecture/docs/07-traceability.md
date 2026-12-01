@@ -67,8 +67,8 @@ D2's labelling uses Excel workbooks from add-ground-truth-bootstrap, because the
 
 | Deliverable | Tooling | Work done by people |
 |---|---|---|
-| D1 Charge category list | add-ground-truth-bootstrap, add-ground-truth-store | Team edits the draft; Jake approves in writing |
-| D2 Locked test set | add-ground-truth-bootstrap, add-ground-truth-store | Team labels 200 notes; Jake or a PPG accountant reviews 50 |
-| D3 Prototype | add-d3-thin-path, add-local-upload-page | Team labels TEST; Jake sees the prototype |
+| D1 Charge category list | add-ground-truth-bootstrap, add-ground-truth-store | Team edits the draft; the client contact approves in writing |
+| D2 Locked test set | add-ground-truth-bootstrap, add-ground-truth-store | Team labels 200 notes; the client contact or a PPG accountant reviews 50 |
+| D3 Prototype | add-d3-thin-path, add-local-upload-page | Team labels TEST; the client contact sees the prototype |
 | D4 Final tool | add-delivery-acceptance plus all containers | Team runs the acceptance check |
 | D5 Methodology report | add-delivery-acceptance | Team writes the prose; an outside reader tries the rerun |

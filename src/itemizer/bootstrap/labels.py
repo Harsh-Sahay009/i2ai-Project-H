@@ -393,7 +393,7 @@ def _describe(label: NoteLabel) -> str:
 
 
 def write_client_pack(ws: Workspace, notes: dict[str, Note], categories: list[dict]) -> dict:
-    """All 50 double-labelled notes for Jake or a PPG accountant, not only the disagreements."""
+    """All 50 double-labelled notes for the client contact or a PPG accountant, not only the disagreements."""
     a, b = _stored_labels(ws, "label_A"), _stored_labels(ws, "label_B")
     packs = ws.read_json("packs.json")
     missing = [fp for fp in packs["label_A"] if fp not in a or fp not in b]

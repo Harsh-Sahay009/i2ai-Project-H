@@ -41,7 +41,7 @@
 - [x] 7.3 (People) Confirm the worked examples in `prompts/fewshot_v1.yaml` (confirmed by the team on 2026-11-03)
 - [ ] 7.4 (People) Check the Opus-drafted TEST labels (`deliverables/reviewing_test_labels.md`), and label at least 100 VALIDATION notes
 - [x] 7.5 Run on all rows, evaluate Level 1, and produce the summary (against Opus-drafted labels, see `live-check.md`)
-- [ ] 7.6 (People) Present D1, D2 and D3 to Jake, and record the review
+- [ ] 7.6 (People) Present D1, D2 and D3 to the client contact, and record the review
 
 ## 8. Tests
 

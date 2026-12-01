@@ -83,7 +83,7 @@ Then follow the row for category changes in Step 4. A split, where one category 
 
 ## If the balance-due rule changes
 
-The current rule says a balance due beside listed charges is a total, and not an item. If the team and Jake choose another rule (Q-3 on the scope page):
+The current rule says a balance due beside listed charges is a total, and not an item. If the team and the client contact choose another rule (Q-3 on the scope page):
 
 1. Change the rule in `INSTRUCTIONS` in `src/itemizer/bootstrap/labels.py` and in `prompts/itemize_v1.md`.
 2. Correct the affected labels using the steps above. Search the workbook's `note` column for `BALANCE DUE`.

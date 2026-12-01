@@ -41,7 +41,7 @@ Gemini's completed benchmark was 196/198 = 98.99% answered-note agreement and 19
 - Official rates checked: input $0.75/M, cached input $0.075/M, output $4.50/M. [OpenAI model documentation](https://developers.openai.com/api/docs/models/gpt-5.4-mini).
 - Shared private ledger: `data/evaluation/openai_spending.json`. Before each request a $0.372 conservative maximum is durably reserved (full 400,000-token context charge plus requested maximum output charge). Metered responses settle to actual token cost; unmetered failures retain reservations. The total guard can stop below $5 and does not control unrelated account activity or taxes.
 - Development request used a note outside the benchmark. Benchmark model, prompt, taxonomy, schema and references were fixed before scoring; no partial scores guided changes. Full corpus reuses this candidate's cache and the same ledger.
-- New worktree: `/Users/harshsahay/.codex/workspaces/i2ai-Project-H-openai`, branch `codex/openai-evaluation`; commands require `PYTHONPATH=src` while reusing the original environment.
+- New worktree: `<local checkout of i2ai-Project-H>-openai`, branch `codex/openai-evaluation`; commands require `PYTHONPATH=src` while reusing the original environment.
 - 243 relevant tests passed; an independent code review found no remaining blocker. The original Gemini checkout still matches its frozen protocol.
 - The credential was saved only in ignored `.env` with mode 0600. No credentials, source notes, workbook, raw predictions or cache are tracked by Git.
 

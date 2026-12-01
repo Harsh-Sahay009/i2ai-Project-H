@@ -48,7 +48,7 @@ The system SHALL compute Cohen's kappa on category, exact match on amounts and i
 - **THEN** the note is listed as a disagreement with both sets of labels
 
 ### Requirement: Client review of all 50 notes
-The system SHALL generate a review workbook with all 50 double-labelled notes and both labels, with disagreements flagged, for Jake or a PPG accountant, and the reviewer's decision SHALL become the gold label.
+The system SHALL generate a review workbook with all 50 double-labelled notes and both labels, with disagreements flagged, for the client contact or a PPG accountant, and the reviewer's decision SHALL become the gold label.
 
 #### Scenario: Reviewer corrects an agreed label
 - **WHEN** both labellers agree on a category and the reviewer changes it

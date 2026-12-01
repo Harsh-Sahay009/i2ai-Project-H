@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freight Invoice Itemizer: poster sheets</title>
+<!--
+  A 48 x 36 in tri-fold poster built from 16 letter sheets, landscape (11 x 8.5 in), 4 across and 4 down.
+  Columns: 1 = left panel (12 in), 2 and 3 = center panel (24 in), 4 = right panel (12 in).
+  The ground is white, like the board, and nothing prints within 0.5 in of a sheet edge,
+  so an ordinary printer's margins never cut the design and no sheet needs trimming.
+
+  poster.html          one sheet per page (print this)
+  poster.html?board    the 16 sheets placed on the board, as a preview
+
+  The example note is invented. No note from the dataset appears here.
+  Category data from the output workbook of 9 November 2026 (CATEGORIES, below) is kept for reference; its chart and treemap
+  gave way to the research and guardrail panels on 30 November 2026.
+-->
+<style>
+@page { size: 11in 8.5in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; }
+body {
+  --ink: #000;
+  --soft: #575e68;
+  --rule: #c5c9cf;
+  --tile: #e4e6ea;
+  --hy: #ffe84d;   /* highlighter, charge 1: driver detention */
+  --hp: #ffb5d2;   /* highlighter, charge 2: tailgate delivery */
+  --hb: #a9dcff;   /* highlighter, charge 3: tax */
+  --display: "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  --text: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  --typed: "PT Mono", Menlo, monospace;
+  font: 500 21.5pt/1.32 var(--text);
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ---------- the sheet ---------- */
+.sheet {
+  width: 11in; height: 8.5in;
+  padding: 0.5in;
+  position: relative;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  break-after: page;
+  background: #fff;
+}
+.sheet:last-of-type { break-after: auto; }
+.sheet::after {               /* assembly mark */
+  content: attr(id);
+  position: absolute; right: 0.5in; bottom: 0.27in;
+  font: 400 8.5pt/1 var(--typed);
+  color: #9aa0a8;
+}
+.fig { margin-top: auto; }    /* figures sit on the bottom margin, so they line up along a row */
+
+h2 { font: 600 39pt/1.12 var(--text); letter-spacing: -0.012em; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.body { margin-top: 0.2in; max-width: 9.3in; }
+.small { font-size: 15.5pt; line-height: 1.32; color: var(--soft); }
+.typed { font-family: var(--typed); font-weight: 400; }
+.num { font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; }
+svg text { font-family: var(--text); }
+
+mark { color: inherit; background: var(--hy); padding: 0.12em 0.16em; margin: 0 -0.16em; border-radius: 0.1em; }
+mark.p { background: var(--hp); }
+mark.b { background: var(--hb); }
+
+/* ---------- process steps ---------- */
+.step { display: grid; grid-template-columns: 1.5in 1fr; align-items: start; }
+.step .n { font: 700 190pt/0.74 var(--display); padding-top: 0.41in; height: 2.16in; }
+.step .body { margin-top: 0.16in; max-width: 8.1in; }
+
+/* the note, as a typed field on a form */
+.field { border: 1.6pt solid var(--ink); }
+.note { padding: 0.2in 0.3in 0.26in; }
+.note .typed { font-size: 26pt; line-height: 1.62; white-space: pre; }
+
+/* outcome marks: three treatments that also work in black and white */
+.outcome { display: inline-block; font: 700 24pt/1 var(--display); letter-spacing: 0.02em;
+  padding: 0.11in 0.16in 0.05in; border: 2pt solid var(--ink); white-space: nowrap; }
+.outcome.v { background: var(--ink); color: #fff; }
+.outcome.r { border-style: dashed; }
+
+/* lead + explanation rows (the three rules) */
+.rows { border-top: 2.4pt solid var(--ink); }
+.rows > div { display: grid; grid-template-columns: 3.7in 1fr; column-gap: 0.25in;
+  padding: 0.27in 0 0.25in; border-bottom: 1pt solid var(--ink); align-items: baseline; }
+.rows .lead { font-weight: 600; font-size: 26pt; line-height: 1.18; }
+.rows .why { font-size: 22.5pt; line-height: 1.3; }
+
+/* poster tables */
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.out { border-top: 2.4pt solid var(--ink); }
+.out th { font: 500 13.5pt/1 var(--text); color: var(--soft); text-align: left; padding: 0.13in 0.14in 0.09in 0; }
+.out td { font-size: 17.5pt; line-height: 1; padding: 0.19in 0 0.16in 0; white-space: nowrap; border-top: 1pt solid var(--ink); vertical-align: middle; }
+.out tr:last-child td { border-bottom: 1pt solid var(--ink); }
+.out td.typed { font-size: 14pt; white-space: pre; }
+.out td.typed mark { margin: 0; padding: 0.22em 0.2em; }
+.out td.amt { font: 700 32pt/0.8 var(--display); padding-top: 0.24in; padding-bottom: 0.08in; text-align: right; padding-right: 0.24in; }
+.out th.amt { text-align: right; padding-right: 0.24in; }
+.out.full td:last-child, .out.full th:last-child { text-align: right; }
+.out .outcome { font-size: 18pt; padding: 0.08in 0.11in 0.03in; border-width: 1.6pt; }
+
+/* ---------- A1: the data, before and after ---------- */
+.ba .say { font-size: 17.5pt; line-height: 1.3; margin-bottom: 0.11in; }
+.ba .say b { font-weight: 600; }
+.sheetgrid { font-family: var(--typed); font-size: 12pt; }
+.sheetgrid th { font: 500 10.5pt/1.15 var(--text); color: #2f343b; text-align: left; vertical-align: bottom;
+  padding: 0.06in 0.08in; border: 1pt solid #8a9099; background: #eceef0; }
+.sheetgrid td { padding: 0.07in 0.08in 0.06in; border: 1pt solid #8a9099; vertical-align: top; line-height: 1.34; }
+.sheetgrid .r { text-align: right; }
+.sheetgrid tr.rep td { color: #8a9099; white-space: nowrap; overflow: hidden; }
+.ba .down { display: flex; align-items: center; gap: 0.16in; margin: 0.13in 0 0.12in; }
+.ba .down svg { width: 0.34in; height: 0.4in; flex: none; }
+.ba .down p { font-size: 15pt; color: var(--soft); }
+.ba .out td { padding-top: 0.15in; padding-bottom: 0.12in; }
+.ba .out td.amt { padding-top: 0.19in; padding-bottom: 0.05in; }
+
+/* ---------- B1 ---------- */
+.eighty { display: grid; grid-template-columns: 3.1in 1fr; align-items: end; column-gap: 0.15in; }
+.eighty .num { font-size: 200pt; line-height: 0.74; height: 1.95in; padding-top: 0.2in; }
+.eighty p { font-size: 25pt; line-height: 1.24; padding-bottom: 0.08in; }
+.units { display: grid; grid-template-columns: repeat(50, 1fr); gap: 0.04in; margin-top: 0.24in; }
+.units i { display: block; aspect-ratio: 1; border: 1.1pt solid var(--ink); }
+.units i.on { background: var(--ink); }
+.stats { display: grid; grid-template-columns: 1fr 1fr 0.8fr 1.25fr; column-gap: 0.25in;
+  margin-top: 0.3in; padding-top: 0.2in; border-top: 2.4pt solid var(--ink); }
+.stats .num { font-size: 70pt; line-height: 0.8; height: 0.74in; padding-top: 0.09in; display: block; }
+.stats span { font-size: 17.5pt; line-height: 1.2; display: block; margin-top: 0.06in; }
+
+/* ---------- C1: charges per category ---------- */
+.catplot { display: grid; grid-template-columns: 3.55in 1fr; }
+.catplot span { font-size: 14.5pt; line-height: 0.262in; height: 0.262in; white-space: nowrap; }
+.catplot span mark { padding: 0.12em 0.2em 0.1em 0.14em; margin: 0 -0.2em 0 -0.14em; }
+.catplot div { display: flex; align-items: center; height: 0.262in; border-left: 1.2pt solid var(--ink); }
+.catplot i { display: block; height: 0.13in; background: var(--ink); border-radius: 0 0.03in 0.03in 0; min-width: 1.6pt; }
+.catplot b { font: 500 13pt/1 var(--text); margin-left: 0.08in; font-variant-numeric: tabular-nums; }
+#C1 .small { margin-top: 0.14in; }
+
+/* ---------- A2, A3 ---------- */
+#A2 { justify-content: center; }
+.title { font: 700 222pt/0.8 var(--display); letter-spacing: -0.005em; margin: 0.64in 0 0 -0.13in; }
+.standfirst { font: 500 36pt/1.22 var(--text); letter-spacing: -0.012em; text-wrap: pretty; }
+.lower { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0.4in; }
+.legend { font-size: 21.5pt; max-width: 5.6in; }
+.legend div { display: flex; gap: 0.2in; margin-top: 0.2in; font-weight: 600; white-space: nowrap; font-size: 19pt; }
+.legend mark { padding: 0.26em 0.5em 0.2em; margin: 0; border-radius: 0; }
+.repo { display: flex; align-items: flex-end; gap: 0.17in; text-align: right; font-size: 14.5pt; line-height: 1.35; color: var(--soft); }
+.repo .typed { color: var(--ink); font-size: 12.5pt; }
+.repo img { width: 1.4in; height: 1.4in; display: block; flex: none; }
+.team { border-top: 2.4pt solid var(--ink); padding-top: 0.2in; }
+.team .names { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; font-weight: 600; font-size: 19.5pt; }
+.team .where { margin-top: 0.12in; font-size: 16.5pt; color: var(--soft); display: flex; justify-content: space-between; }
+
+/* ---------- A4: architecture ---------- */
+.arch { display: block; width: 100%; height: auto; }
+.arch .box { fill: #fff; stroke: #000; stroke-width: 1.4; }
+.arch .run { stroke-width: 2.6; }
+.arch .core { fill: #eceef0; }
+.arch .focus { fill: #000; }
+.arch .ext { stroke-dasharray: 6 4; }
+.arch .t { font-size: 17px; font-weight: 500; text-anchor: middle; }
+.arch .t.w { fill: #fff; font-weight: 600; }
+.arch .cap { font-size: 15px; font-weight: 600; fill: #3d434b; }
+.arch .who { font-size: 16px; font-weight: 500; text-anchor: middle; }
+.arch .line { fill: none; stroke: #000; stroke-width: 1.6; }
+#A4 .small { margin-top: 0.16in; }
+
+/* unbuilt containers: dashed and grey */
+.arch .todo { fill: #f4f5f6; stroke: #8a9099; stroke-dasharray: 5 4; }
+.arch .t.todo-t { fill: #7b828b; }
+.arch .key { font-size: 14px; font-weight: 500; fill: #3d434b; }
+
+/* ---------- C1: the research paper ---------- */
+.paper { border-top: 2.4pt solid var(--ink); }
+.paper > div { display: grid; grid-template-columns: 1.95in 1fr; column-gap: 0.22in; padding: 0.1in 0 0.09in; border-bottom: 1pt solid var(--ink); align-items: baseline; }
+.paper .lead { font-weight: 600; font-size: 19pt; line-height: 1.15; }
+.paper .why { font-size: 16pt; line-height: 1.24; }
+.cite { font-size: 15.5pt; line-height: 1.28; margin-top: 0.1in; }
+.refs { margin-top: 0.1in; font-size: 10.8pt; line-height: 1.26; color: #2f343b; }
+.refs p { padding-left: 0.25in; text-indent: -0.25in; }
+.refs b { font-weight: 600; }
+
+/* ---------- C4: with and without guardrails ---------- */
+.ablate { border-top: 2.4pt solid var(--ink); }
+.ablate th { font: 500 13.5pt/1.1 var(--text); color: var(--soft); text-align: left; padding: 0.12in 0 0.08in; }
+.ablate th.n, .ablate td.n { text-align: right; padding-right: 0.15in; }
+.ablate td { font-size: 19pt; line-height: 1.15; padding: 0.1in 0 0.08in; border-top: 1pt solid var(--ink); vertical-align: middle; }
+.ablate td.n { font: 700 46pt/0.9 var(--display); padding-top: 0.13in; }
+.ablate td.n.on { background: var(--ink); color: #fff; }
+.ablate tr.stand td { background: #eceef0; }
+.ablate tr.stand td.n.on { background: var(--ink); }
+.ablate tr:last-child td { border-bottom: 1pt solid var(--ink); }
+#C4 .note2 { font-size: 15pt; line-height: 1.3; margin-top: 0.13in; }
+.tryit { display: flex; gap: 0.22in; align-items: center; margin-top: 0.16in; border-top: 2.4pt solid var(--ink); padding-top: 0.14in; }
+.tryit .qr { width: 1.25in; height: 1.25in; border: 2pt dashed var(--ink); flex: none; display: flex; align-items: center; justify-content: center;
+  text-align: center; font-size: 10.5pt; line-height: 1.2; padding: 0.06in; color: var(--soft); }
+.tryit p { font-size: 15.5pt; line-height: 1.32; }
+.tryit .typed { font-size: 13.5pt; }
+
+/* ---------- B2: the upload page, rebuilt from the tool's own templates ---------- */
+.ui-pair { display: grid; grid-template-columns: 4.3in 1fr; column-gap: 0.2in; align-items: stretch; }
+.win { border: 1.3pt solid #000; background: #fff; }
+.win .bar { display: flex; align-items: center; gap: 0.06in; padding: 0.07in 0.12in; background: #e6e8ea; border-bottom: 1pt solid #000; }
+.win .bar i { width: 0.1in; height: 0.1in; border-radius: 50%; background: #aeb3b9; display: block; }
+.win .bar span { flex: 1; margin-left: 0.1in; background: #fff; border-radius: 0.08in; padding: 0.04in 0.12in 0.03in;
+  font: 400 10.5pt/1 Arial, Helvetica, sans-serif; color: #333; }
+.ui { font: 400 12.4pt/1.42 Arial, Helvetica, sans-serif; color: #222; padding: 0.15in 0.2in 0.16in; }
+.ui nav { margin-bottom: 0.8em; }
+.ui nav u { margin-right: 1em; color: #0000ee; }
+.ui h1 { font: bold 1.5em/1.2 Arial, Helvetica, sans-serif; margin: 0 0 0.3em; letter-spacing: 0; }
+.ui h2 { font: bold 1.15em/1.2 Arial, Helvetica, sans-serif; margin: 1.1em 0 0.4em; letter-spacing: 0; }
+.ui p { margin: 0 0 0.75em; }
+.ui small { font-size: 0.83em; }
+.ui table { table-layout: auto; margin: 0.4em 0 0.7em; }
+.ui th, .ui td { border: 1px solid #bbb; padding: 4px 8px; text-align: left; vertical-align: top; }
+.ui th { background: #eee; font-weight: bold; width: 34%; }
+.ui .button { display: inline-block; padding: 8px 14px; background: #0b5d73; color: #fff; }
+.ui .pick { display: flex; align-items: center; gap: 0.1in; margin-bottom: 0.75em; }
+.ui .pick .choose { border: 1px solid #767676; border-radius: 3px; background: #efefef; padding: 1px 7px; font-size: 0.83em; white-space: nowrap; }
+.ui .pick .name { font-size: 0.83em; white-space: nowrap; margin-right: auto; }
+#B2 .small { margin-top: 0.12in; }
+
+/* ---------- B3 ---------- */
+.items { display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 0.2in; margin-top: 0.26in; }
+.items > div { padding: 0.2in 0.24in 0.12in; background: var(--hy); }
+.items > div.p { background: var(--hp); }
+.items > div.b { background: var(--hb); }
+.items .cat { display: block; font-size: 20pt; font-weight: 600; line-height: 1.1; }
+.items .num { display: block; font-size: 76pt; line-height: 0.8; height: 0.9in; padding-top: 0.21in; }
+#B3 .small { margin-top: 0.22in; font-size: 17pt; }
+
+/* ---------- B4: the agent's harness and tools ---------- */
+.agent { display: block; width: 100%; height: auto; }
+.agent .box { fill: #fff; stroke: #000; stroke-width: 1.5; }
+.agent .heavy { stroke-width: 2.8; }
+.agent .guard { fill: #000; }
+.agent .dash { stroke-dasharray: 6 4; stroke-width: 2.4; }
+.agent .line { fill: none; stroke: #000; stroke-width: 1.7; }
+.agent .rail { fill: none; stroke: #000; stroke-width: 3; }
+.agent .t { font-size: 17px; font-weight: 500; text-anchor: middle; }
+.agent .b { font-weight: 600; font-size: 21px; }
+.agent .g { fill: #fff; font-size: 16px; font-weight: 600; text-anchor: middle; }
+.agent .tool { font-family: "PT Mono", Menlo, monospace; font-size: 16.5px; font-weight: 700; }
+.agent .job { font-size: 15.5px; font-weight: 500; }
+.agent .say { font-size: 15.5px; font-weight: 500; fill: #3d434b; }
+#B4 .small { margin-top: 0.14in; }
+
+/* ---------- C2 ---------- */
+.checks { border-top: 2.4pt solid var(--ink); }
+.checks > div { display: grid; grid-template-columns: 0.8in 5.2in 1fr; align-items: center;
+  padding: 0.23in 0; border-bottom: 1pt solid var(--ink); }
+.checks svg { width: 0.52in; height: 0.52in; display: block; }
+.checks .what { font-size: 23pt; line-height: 1.2; padding-right: 0.3in; }
+.checks .typed { font-size: 24pt; white-space: pre; padding-left: 0.16em; }
+.checks .plain { font-size: 23pt; font-weight: 600; }
+.then { margin-top: 0.26in; font-size: 21pt; line-height: 1.3; max-width: 9.8in; }
+
+/* ---------- C3 ---------- */
+.sum { display: flex; align-items: flex-start; justify-content: space-between; }
+.sum .term .num, .sum .total .num { font-size: 76pt; line-height: 0.8; height: 0.79in; padding: 0.095in 0.11in 0; display: block; }
+.sum .term .num { background: var(--hy); }
+.sum .term.p .num { background: var(--hp); }
+.sum .term.b .num { background: var(--hb); }
+.sum .total .num { padding-left: 0; padding-right: 0; }
+.sum .op { font: 700 50pt/0.8 var(--display); height: 0.79in; padding-top: 0.2in; }
+.sum .cap { display: block; font-size: 16pt; line-height: 1.1; margin-top: 0.1in; }
+.sum .total .cap { font-weight: 600; }
+.versus { margin-top: 0.3in; border-top: 2.4pt solid var(--ink); display: grid; grid-template-columns: 1fr 1fr auto;
+  column-gap: 0.4in; align-items: end; padding-top: 0.2in; }
+.versus .num { font-size: 68pt; line-height: 0.8; height: 0.71in; padding-top: 0.09in; display: block; }
+.versus span { font-size: 17.5pt; display: block; margin-top: 0.06in; }
+.versus .outcome { font-size: 40pt; padding: 0.18in 0.26in 0.08in; margin-bottom: 0.06in; }
+#C3 .small { margin-top: 0.24in; max-width: 9.9in; font-size: 17pt; }
+
+/* ---------- C4: where the dollars are ---------- */
+.tree { position: relative; height: 5.1in; }
+.tree > div { position: absolute; background: var(--tile); padding: 0.1in 0.13in 0.07in; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; }
+.tree > div.y { background: var(--hy); }
+.tree > div.p { background: var(--hp); }
+.tree > div.rest { background: #f3f4f6; }
+.tree .nm { font-weight: 600; line-height: 1.12; }
+.tree .sh { font-family: var(--display); font-weight: 700; line-height: 0.8; display: block; }
+.tree .ct { display: block; line-height: 1.1; margin-top: 0.03in; white-space: nowrap; }
+.tree .s2 .bot, .tree .s1 .bot, .tree .s0 .bot { display: flex; align-items: baseline; gap: 0.07in; }
+.tree .s0 { padding: 0.05in 0.07in 0.03in; }
+.tree .s0 .nm { font-size: 10.5pt; } .tree .s0 .sh { font-size: 18pt; height: 0.2in; padding-top: 0.025in; } .tree .s0 .ct { display: none; }
+.tree .s4 .nm { font-size: 21pt; } .tree .s4 .sh { font-size: 96pt; height: 0.98in; padding-top: 0.12in; } .tree .s4 .ct { font-size: 16pt; }
+.tree .s3 .nm { font-size: 17pt; } .tree .s3 .sh { font-size: 58pt; height: 0.6in; padding-top: 0.075in; } .tree .s3 .ct { font-size: 13.5pt; }
+.tree .s2 .nm { font-size: 13.5pt; } .tree .s2 .sh { font-size: 34pt; height: 0.36in; padding-top: 0.045in; } .tree .s2 .ct { font-size: 11.5pt; }
+.tree .s1 { padding: 0.06in 0.08in 0.04in; }
+.tree .s1 .nm { font-size: 11.5pt; } .tree .s1 .sh { font-size: 23pt; height: 0.25in; padding-top: 0.03in; } .tree .s1 .ct { font-size: 10.5pt; }
+#C4 .small { margin-top: 0.14in; }
+
+/* ---------- D2 ---------- */
+.collapse { margin-top: 0.34in; display: grid; grid-template-columns: auto auto; justify-content: space-between; }
+.collapse .pair { display: flex; align-items: flex-end; gap: 0.16in; }
+.collapse .num { font-size: 58pt; line-height: 0.8; height: 0.6in; padding-top: 0.08in; }
+.collapse .num.was { color: #8a9099; }
+.collapse svg { width: 0.5in; height: 0.3in; margin-bottom: 0.1in; flex: none; }
+.collapse .cap { font-size: 17pt; line-height: 1.2; margin-top: 0.07in; }
+
+/* ---------- D3 ---------- */
+.fates { border-top: 2.4pt solid var(--ink); }
+.fates > div { display: grid; grid-template-columns: 2.35in 3.6in 1fr; column-gap: 0.25in; align-items: center;
+  padding: 0.25in 0 0.24in; border-bottom: 1pt solid var(--ink); }
+.fates .outcome { justify-self: start; font-size: 32pt; padding: 0.15in 0.2in 0.07in; }
+.fates p { font-size: 21pt; line-height: 1.24; }
+.fates p + p { font-weight: 600; }
+.fates .head { padding: 0.13in 0 0.09in; }
+.fates .head p { font: 500 13.5pt/1 var(--text); color: var(--soft); }
+
+/* ---------- D4: coverage ---------- */
+.bars { display: grid; row-gap: 0.34in; }
+.bars .row { display: grid; grid-template-columns: 2.5in 1fr; align-items: end; }
+.bars .num { font-size: 92pt; line-height: 0.8; height: 0.95in; padding-top: 0.11in; }
+.bars .cap { font-size: 20.5pt; line-height: 1.15; margin-bottom: 0.1in; }
+.bars .track { height: 0.38in; border: 1.6pt solid var(--ink); }
+.bars .track i { display: block; height: 100%; background: var(--ink); }
+#D4 .after { margin-top: 0.3in; font-size: 18pt; line-height: 1.3; max-width: 9.8in; }
+#D4 .small { margin-top: 0.1in; }
+
+/* ---------- board preview: poster.html?board ---------- */
+html.board body { width: 48in; height: 36in; position: relative; background: #eceae4; }
+html.board .sheet { position: absolute; break-after: auto; box-shadow: 0 0 0 0.6pt rgba(0,0,0,.28); }
+html.board .c1 { left: 0.5in; }  html.board .c2 { left: 13in; }
+html.board .c3 { left: 24in; }   html.board .c4 { left: 36.5in; }
+html.board .r1 { top: 1in; }     html.board .r2 { top: 9.5in; }
+html.board .r3 { top: 18in; }    html.board .r4 { top: 26.5in; }
+html.board body::before, html.board body::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 0; border-left: 2.5pt dashed rgba(0,0,0,.35); }
+html.board body::before { left: 12in; }
+html.board body::after { left: 36in; }
+</style>
+<script>
+  if (new URLSearchParams(location.search).has("board")) {
+    document.documentElement.classList.add("board");
+    document.write("<style>@page { size: 48in 36in; margin: 0; }</style>");
+  }
+  // Itemized charges and dollars by category: the Items sheet of the output workbook, 9 November 2026.
+  const CATEGORIES = [
+    ["Purchased transportation", 805, 35890.05], ["Tailgate delivery", 160, 2455.32, "p"],
+    ["Hazardous materials", 78, 11700.00], ["Road closure surcharge", 74, 1073.01],
+    ["Fuel surcharge", 68, 3654.65], ["Driver detention", 49, 4695.60, "y"],
+    ["Base rate or linehaul correction", 36, 12360.76], ["Inside delivery", 36, 468.00],
+    ["Other or unmapped", 20, 8464.60], ["Tax", 19, 947.97, "b"],
+    ["Rail ramp storage", 19, 9200.00], ["Equipment detention and dwell", 18, 5120.00],
+    ["Terminal handling", 12, 642.62], ["Origin per diem", 12, 1725.00],
+    ["Short paid invoice", 9, 22493.96], ["Port and drayage fees", 9, 1800.00],
+    ["Combined charges", 8, 362.17], ["Redelivery", 6, 687.44],
+    ["Temperature protection", 2, 200.00], ["Customs bond", 2, 1365.00],
+  ].map(([name, count, usd, mark]) => ({ name, count, usd, mark }));
+</script>
+</head>
+<body>
+
+<!-- ============ ROW A ============ -->
+
+<section class="sheet c1 r1" id="A1">
+  <h2>The data: a typed note for each dispute goes in, itemized charges come out.</h2>
+  <div class="fig ba">
+    <p class="say"><b>Before.</b> Three rows of the weekly export. A carrier billed more than PPG&rsquo;s estimate, and a clerk typed why.</p>
+    <table class="sheetgrid">
+      <colgroup><col style="width:1.18in"><col style="width:0.92in"><col style="width:0.95in"><col style="width:0.95in"><col style="width:0.8in"><col style="width:2in"><col></colgroup>
+      <tr><th>SAP BOL</th><th>Invoice/Bill ID</th><th class="r">Shipment Amount</th><th class="r">Invoice Amount</th><th class="r">Delta</th><th>Reason Code</th><th>Description</th></tr>
+      <tr><td>0081234567</td><td>700412</td><td class="r">1,240.00</td><td class="r">1,450.00</td><td class="r">210.00</td><td>OTHER ACCESSORIALS</td><td>DRIVER DETENTION 2 HRS @ $75 = $150.00 AND TAILGATE $50.00 + GST $10.00 = $210.00</td></tr>
+      <tr class="rep"><td>0081234567</td><td>700413</td><td class="r">1,240.00</td><td class="r">1,450.00</td><td class="r">210.00</td><td>OTHER ACCESSORIALS</td><td>DRIVER DETENTION 2 HRS @ $75 = $150.00 AND TAILGATE</td></tr>
+      <tr class="rep"><td>0081234567</td><td>700414</td><td class="r">1,240.00</td><td class="r">1,450.00</td><td class="r">210.00</td><td>OTHER ACCESSORIALS</td><td>DRIVER DETENTION 2 HRS @ $75 = $150.00 AND TAILGATE</td></tr>
+    </table>
+    <div class="down">
+      <svg viewBox="0 0 34 40"><path d="M17 2v32M5 22l12 13 12-13" fill="none" stroke="#000" stroke-width="3.4"/></svg>
+      <p>The reason code says only &ldquo;other&rdquo;. The grey rows repeat the same charge once for each invoice.</p>
+    </div>
+    <p class="say"><b>After.</b> One line for each charge, counted once, with the words it came from.</p>
+    <table class="out">
+      <colgroup><col style="width:1.45in"><col style="width:2.2in"><col style="width:1.15in"><col></colgroup>
+      <tr><th>SAP BOL</th><th>Category</th><th class="amt">Amount</th><th>Exact words</th></tr>
+      <tr><td class="typed">0081234567</td><td>Driver detention</td><td class="amt">150.00</td><td class="typed"><mark>DRIVER DETENTION 2 HRS @ $75 = $150.00</mark></td></tr>
+      <tr><td class="typed">0081234567</td><td>Tailgate delivery</td><td class="amt">50.00</td><td class="typed"><mark class="p">TAILGATE $50.00</mark></td></tr>
+      <tr><td class="typed">0081234567</td><td>Tax</td><td class="amt">10.00</td><td class="typed"><mark class="b">GST $10.00</mark></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="sheet c2 r1" id="A2">
+  <h1 class="title">Freight<br>Invoice<br>Itemizer</h1>
+</section>
+
+<section class="sheet c3 r1" id="A3">
+  <p class="standfirst">The Itemizer reads the note behind each freight dispute and lists the charges in it. Every charge gets a category, an amount and the exact words it came from.</p>
+  <div class="fig">
+    <div class="lower">
+      <div class="legend">
+        <p>The six steps below follow one invented note and the three charges in it.</p>
+        <div><mark>Driver detention</mark><mark class="p">Tailgate delivery</mark><mark class="b">Tax</mark></div>
+      </div>
+      <div class="repo">
+        <p>Code and method<br><span class="typed">github.com/Harsh-Sahay009/<br>i2ai-Project-H</span></p>
+        <img src="qr.svg" alt="QR code for the project repository">
+      </div>
+    </div>
+    <div class="team">
+      <div class="names"><span>Alejandro Tabares Arango</span><span>Harsh Sahay</span><span>Justin Jiahuei Liao</span><span>Rachel Chen</span></div>
+      <div class="where"><span>Team 22, Project H. Carnegie Mellon University, Fall 2026</span><span>Client: PPG Industries</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet c4 r1" id="A4">
+  <h2>The architecture: 19 containers designed, 9 built.</h2>
+  <div class="fig">
+    <!-- the C4 container view (architecture/workspace.dsl), drawn in hundredths of an inch -->
+    <svg class="arch" viewBox="0 0 1000 504">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z"/></marker></defs>
+      <!-- people -->
+      <g>
+        <rect class="box" x="1" y="1" width="197" height="33" rx="16.5"/><text class="who" x="99.5" y="23">PPG accountant</text>
+        <rect class="box" x="214" y="1" width="198" height="33" rx="16.5"/><text class="who" x="313" y="23">Operator</text>
+        <rect class="box" x="428" y="1" width="198" height="33" rx="16.5"/><text class="who" x="527" y="23">Labeler</text>
+        <rect class="box" x="642" y="1" width="197" height="33" rx="16.5"/><text class="who" x="740.5" y="23">Client owner</text>
+      </g>
+      <!-- system boundary -->
+      <rect x="1" y="46" width="838" height="456" fill="none" stroke="#000" stroke-width="1.5"/>
+      <text class="cap" x="826" y="68" text-anchor="end" style="fill:#000">Freight Invoice Itemizer</text>
+
+      <!-- row 1: front doors, set-up -->
+      <text class="cap" x="14" y="68">Front doors</text>
+      <text class="cap" x="432" y="68">Set-up and test data</text>
+      <rect class="box" x="14" y="76" width="185" height="56" rx="3"/><text class="t" x="106.5" y="110">Web UI</text>
+      <rect class="box todo" x="223" y="76" width="185" height="56" rx="3"/><text class="t todo-t" x="315.5" y="110">Run Console</text>
+      <rect class="box" x="432" y="76" width="185" height="56" rx="3"/><text class="t" x="524.5" y="100">Ground Truth<tspan x="524.5" dy="20">Bootstrap</tspan></text>
+      <rect class="box" x="641" y="76" width="185" height="56" rx="3"/><text class="t" x="733.5" y="100">Synthetic Data<tspan x="733.5" dy="20">Generator</tspan></text>
+
+      <!-- row 2: the weekly run -->
+      <text class="cap" x="14" y="158">The weekly run</text>
+      <rect class="box run" x="14" y="166" width="185" height="56" rx="3"/><text class="t" x="106.5" y="190">Data Transformation<tspan x="106.5" dy="20">&amp; Check</tspan></text>
+      <rect class="box run focus" x="223" y="166" width="185" height="56" rx="3"/><text class="t w" x="315.5" y="190">Itemization<tspan x="315.5" dy="20">Classifier</tspan></text>
+      <rect class="box run" x="432" y="166" width="185" height="56" rx="3"/><text class="t" x="524.5" y="200">Output Formatter</text>
+      <rect class="box run todo" x="641" y="166" width="185" height="56" rx="3"/><text class="t todo-t" x="733.5" y="190">Human Review<tspan x="733.5" dy="20">System</tspan></text>
+
+      <!-- row 3: behind the classifier -->
+      <text class="cap" x="14" y="237">Behind the classifier</text>
+      <rect class="box" x="14" y="256" width="185" height="56" rx="3"/><text class="t" x="106.5" y="290">Guardrail Layer</text>
+      <rect class="box" x="223" y="256" width="185" height="56" rx="3"/><text class="t" x="315.5" y="280">Agent Tool Library<tspan x="315.5" dy="20" style="font-size:14px">(MCP server: not yet)</tspan></text>
+      <rect class="box todo" x="432" y="256" width="185" height="56" rx="3"/><text class="t todo-t" x="524.5" y="280">Local Model<tspan x="524.5" dy="20">Runtime</tspan></text>
+      <rect class="box todo" x="641" y="256" width="185" height="56" rx="3"/><text class="t todo-t" x="733.5" y="290">Model Router</text>
+      <rect class="box ext" x="868" y="256" width="131" height="56" rx="3"/><text class="t" x="933.5" y="280" style="font-size:15.5px">External LLM<tspan x="933.5" dy="19">API provider</tspan></text>
+
+      <!-- row 4: measuring and improving -->
+      <text class="cap" x="14" y="338">Measuring and improving</text>
+      <rect class="box" x="14" y="346" width="185" height="56" rx="3"/><text class="t" x="106.5" y="380">KPI Calculator</text>
+      <rect class="box todo" x="223" y="346" width="185" height="56" rx="3"/><text class="t todo-t" x="315.5" y="380">KPI Dashboard</text>
+      <rect class="box todo" x="432" y="346" width="185" height="56" rx="3"/><text class="t todo-t" x="524.5" y="370">Training &amp;<tspan x="524.5" dy="20">Calibration Pipeline</tspan></text>
+
+      <!-- row 5: common core -->
+      <text class="cap" x="14" y="428">Common core, read and written by every container</text>
+      <rect class="box todo" x="14" y="436" width="185" height="56" rx="3"/><text class="t todo-t" x="106.5" y="460">Configuration<tspan x="106.5" dy="20">Registry</tspan></text>
+      <rect class="box todo" x="223" y="436" width="185" height="56" rx="3"/><text class="t todo-t" x="315.5" y="460">Version &amp; Artifact<tspan x="315.5" dy="20">Registry</tspan></text>
+      <rect class="box todo" x="432" y="436" width="185" height="56" rx="3"/><text class="t todo-t" x="524.5" y="470">Ground Truth Store</text>
+      <rect class="box todo" x="641" y="436" width="185" height="56" rx="3"/><text class="t todo-t" x="733.5" y="460">Telemetry &amp; Episode<tspan x="733.5" dy="20">Store</tspan></text>
+
+      <!-- the path of a run -->
+      <g class="line" marker-end="url(#ah)">
+        <path d="M106.5 34V75"/><path d="M315.5 34V75"/>
+        <path d="M199 104H222"/>
+        <path d="M315.5 132V165"/>
+        <path d="M199 194H222"/><path d="M408 194H431"/><path d="M617 194H640"/>
+        <path d="M315.5 222V244H106.5V255"/><path d="M315.5 244V255"/><path d="M315.5 244H733.5V255"/>
+        <path d="M641 284H618"/><path d="M826 284H867"/>
+        <path d="M199 374H222"/>
+      </g>
+    </svg>
+    <p class="small">The C4 container view, simplified. Solid boxes are built and tested; dashed grey boxes are designed and not built yet. Arrows follow one weekly run.</p>
+  </div>
+</section>
+
+<!-- ============ ROW B ============ -->
+
+<section class="sheet c1 r2" id="B1">
+  <h2>The reason code says &ldquo;other&rdquo;, so the detail lives only in the note.</h2>
+  <div class="fig">
+    <div class="eighty">
+      <span class="num">86%</span>
+      <p>of the dispute rows in the sample export carry the catch&#8209;all reason code &ldquo;other accessorials&rdquo;.</p>
+    </div>
+    <div class="units" id="units"></div>
+    <div class="stats">
+      <div><span class="num">1,347</span><span>dispute rows</span></div>
+      <div><span class="num">729</span><span>distinct notes</span></div>
+      <div><span class="num">18</span><span>carriers</span></div>
+      <div><span class="num">$186,345</span><span>in dispute</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet c2 r2" id="B2">
+  <div class="step">
+    <span class="n">1</span>
+    <div>
+      <h2>Load the weekly export</h2>
+      <p class="body">An accountant uploads the Excel file on a local page. Rows with the same note are grouped and read once.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <!-- the tool's own pages: src/itemizer/ui/templates/home.html and precheck.html, with their styles -->
+    <div class="ui-pair">
+      <div class="win">
+        <div class="bar"><i></i><i></i><i></i><span>127.0.0.1:8899</span></div>
+        <div class="ui">
+          <nav><u>Upload</u><u>D1, D2 and D3 status</u></nav>
+          <h1>Freight Invoice Itemizer</h1>
+          <p>Upload the weekly Excel export. You will see what the run would do before it starts, and then get an Excel file with one line per charge.</p>
+          <div class="pick"><span class="choose">Choose File</span><span class="name">AutoPay Dispute Data.xlsx</span><span class="button">Upload</span></div>
+          <p><small>.xlsx only, up to 25 MB. This page runs on this machine only.</small></p>
+          <h2>Recent runs</h2>
+          <p style="margin-bottom:0">No runs yet.</p>
+        </div>
+      </div>
+      <div class="win">
+        <div class="bar"><i></i><i></i><i></i><span>127.0.0.1:8899/uploads</span></div>
+        <div class="ui">
+          <nav><u>Upload</u><u>D1, D2 and D3 status</u></nav>
+          <h1>Check before running</h1>
+          <p>File: <b>AutoPay Dispute Data.xlsx</b></p>
+          <table>
+            <tr><th>Rows</th><td>1347</td></tr>
+            <tr><th>Distinct notes</th><td>729</td></tr>
+            <tr><th>Notes that need a model call</th><td>729</td></tr>
+            <tr><th>Estimated cost</th><td>about $3.58, on claude-opus-5-5. The limit is $20.00</td></tr>
+            <tr><th>What you will get</th><td>The output Excel and the full KPIs, including accuracy on the test set.</td></tr>
+          </table>
+          <span class="button">Start the run</span>
+        </div>
+      </div>
+    </div>
+    <p class="small">The tool&rsquo;s two opening pages, rebuilt from its own templates, as they look before a first run.</p>
+  </div>
+</section>
+
+<section class="sheet c3 r2" id="B3">
+  <div class="step">
+    <span class="n">2</span>
+    <div>
+      <h2>A model reads the note</h2>
+      <p class="body">It lists each charge with a category, an amount and the words it quotes, in a fixed format. What a note says is data, never an instruction.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <div class="field note">
+      <div class="typed"><mark>DRIVER DETENTION 2 HRS @ $75 = $150.00</mark> AND
+<mark class="p">TAILGATE $50.00</mark> + <mark class="b">GST $10.00</mark> = $210.00</div>
+    </div>
+    <div class="items">
+      <div><span class="cat">Driver detention</span><span class="num">150.00</span></div>
+      <div class="p"><span class="cat">Tailgate delivery</span><span class="num">50.00</span></div>
+      <div class="b"><span class="cat">Tax</span><span class="num">10.00</span></div>
+    </div>
+    <p class="small">The $210.00 is the note&rsquo;s own total, so it is not listed as a charge.</p>
+  </div>
+</section>
+
+<section class="sheet c4 r2" id="B4">
+  <h2>Tools compute and guards decide.</h2>
+  <p class="body">The model picks the next step. Code does the computing, and guards check what goes in, every call and what comes out.</p>
+  <div class="fig">
+    <!-- the bounded agent loop and its eight tools (architecture/docs/08-agentic-design.md), in hundredths of an inch -->
+    <svg class="agent" viewBox="0 0 1000 496">
+      <defs><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z"/></marker></defs>
+
+      <!-- note in -->
+      <rect class="box" x="1" y="112" width="124" height="106" rx="3"/>
+      <text class="t" x="63" y="150">Note and<tspan x="63" dy="22">amount</tspan><tspan x="63" dy="22">in dispute</tspan></text>
+      <path class="line" marker-end="url(#ag)" d="M125 165H147"/>
+      <rect class="guard" x="148" y="60" width="34" height="210"/>
+      <text class="g" transform="translate(171 165) rotate(-90)">Input guard</text>
+      <path class="line" marker-end="url(#ag)" d="M182 165H205"/>
+
+      <!-- the model -->
+      <rect class="box heavy" x="207" y="60" width="158" height="210" rx="3"/>
+      <text class="t b" x="286" y="140">Model</text>
+      <text class="t" x="286" y="168">decides the<tspan x="286" dy="22">next step</tspan></text>
+      <text class="say" x="286" y="248" text-anchor="middle">at most 8 steps</text>
+
+      <!-- out to the tools, through the guard, and back -->
+      <path class="line" marker-end="url(#ag)" d="M365 125H389"/>
+      <rect class="guard" x="390" y="38" width="34" height="174"/>
+      <text class="g" transform="translate(413 125) rotate(-90)">Tool-call guard</text>
+      <path class="line" marker-end="url(#ag)" d="M424 125H450"/>
+      <path class="line" marker-end="url(#ag)" d="M452 242H367"/>
+      <text class="say" x="410" y="262" text-anchor="middle">result</text>
+
+      <!-- six tools that compute -->
+      <path class="rail" d="M453 8V318"/>
+      <g>
+        <text class="tool" x="468" y="27">extract_money_spans</text><text class="job" x="468" y="47">Finds every amount, rate and quantity, with its place in the note</text>
+        <text class="tool" x="468" y="80">lookup_abbreviation</text><text class="job" x="468" y="100">Expands a carrier&#8217;s abbreviation, or answers &#8220;unknown&#8221;</text>
+        <text class="tool" x="468" y="133">get_charge_categories</text><text class="job" x="468" y="153">Returns the approved categories and their definitions</text>
+        <text class="tool" x="468" y="186">compute_rate_times_quantity</text><text class="job" x="468" y="206">Multiplies a rate by a quantity, so the model does no arithmetic</text>
+        <text class="tool" x="468" y="239">verify_evidence_span</text><text class="job" x="468" y="259">Confirms the quoted words are in the note and hold the amount</text>
+        <text class="tool" x="468" y="292">reconcile_row</text><text class="job" x="468" y="312">Adds up the items and compares them with the amount in dispute</text>
+      </g>
+
+      <!-- two tools that end the loop -->
+      <path class="line" marker-end="url(#ag)" d="M286 270V381H318"/>
+      <path class="line" marker-end="url(#ag)" d="M286 381V467H318"/>
+      <text class="say" x="266" y="400" text-anchor="end">The loop ends only<tspan x="266" dy="20">through one of</tspan><tspan x="266" dy="20">these two tools.</tspan></text>
+
+      <rect class="box" x="320" y="355" width="322" height="52" rx="3"/>
+      <text class="tool" x="334" y="377">submit_itemization</text><text class="job" x="334" y="397">Hands in the items, in a fixed format</text>
+      <path class="line" marker-end="url(#ag)" d="M642 381H666"/>
+      <rect class="guard" x="667" y="355" width="128" height="52"/>
+      <text class="g" x="731" y="387">Output guard</text>
+      <path class="line" marker-end="url(#ag)" d="M795 381H823"/>
+      <rect class="box heavy" x="825" y="355" width="173" height="52" rx="3"/>
+      <text class="t b" x="911.5" y="388" style="font-size:19px">Charge items</text>
+
+      <rect class="box" x="320" y="441" width="322" height="52" rx="3"/>
+      <text class="tool" x="334" y="463">escalate_to_review</text><text class="job" x="334" y="483">Sends the note to a person, with a reason</text>
+      <path class="line" marker-end="url(#ag)" d="M642 467H823"/>
+      <path class="line" d="M731 407V467"/>
+      <text class="say" x="741" y="432">rejected again after one retry</text>
+      <rect class="box dash" x="825" y="441" width="173" height="52" rx="3"/>
+      <text class="t b" x="911.5" y="474" style="font-size:19px">Review</text>
+    </svg>
+    <p class="small">Built and running on Claude through tool use: 8 tools and 5 guards (input, privacy, tool&#8209;call, output, action), with every step and guard decision logged. The batch run still uses one model call per note, with one retry.</p>
+  </div>
+</section>
+
+<!-- ============ ROW C ============ -->
+
+<section class="sheet c1 r3" id="C1">
+  <h2>The research: text an AI reads can carry orders.</h2>
+  <p class="cite">Greshake, Abdelnabi, Mishra, Endres, Holz &amp; Fritz (2023), <i>Not what you&rsquo;ve signed up for</i>, ACM AISec&nbsp;&rsquo;23.</p>
+  <div class="fig">
+    <div class="paper">
+      <div><p class="lead">Their claim</p><p class="why">An AI that reads outside text, such as an e&#8209;mail, a web page or a carrier&rsquo;s note, can be steered by instructions hidden in that text: <i>indirect prompt injection</i>.</p></div>
+      <div><p class="lead">Their method</p><p class="why">They planted instructions in data that real AI apps retrieve, and got them to leak data, give wrong answers and take actions their users never asked for.</p></div>
+      <div><p class="lead">What we did</p><p class="why">Every note is treated as untrusted data: fenced off, scanned for orders and sent to a person if it holds any. No amount can come from the note&rsquo;s say&#8209;so: only a tool can produce one.</p></div>
+      <div><p class="lead">How we tested</p><p class="why">As AgentDojo (2024) does for agents, we scored each attack with guards off and on, on the same tasks.</p></div>
+    </div>
+    <div class="refs">
+      <p><b>References</b> (full list in the README)</p>
+      <p>Debenedetti, E., Zhang, J., Balunovi&#263;, M., Beurer-Kellner, L., Fischer, M., &amp; Tram&egrave;r, F. (2024). AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents. <i>NeurIPS 37</i>, 82895&ndash;82920.</p>
+      <p>Greshake, K., et al. (2023). Not what you&rsquo;ve signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. <i>AISec &rsquo;23</i>, 79&ndash;90. https://doi.org/10.1145/3605764.3623985</p>
+      <p>Yao, S., et al. (2023). ReAct: Synergizing reasoning and acting in language models. <i>ICLR 2023</i>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet c2 r3" id="C2">
+  <div class="step">
+    <span class="n">3</span>
+    <div>
+      <h2>Plain code checks the answer</h2>
+      <p class="body">The model does not grade itself. Code tests every item before anyone sees it.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <div class="checks">
+      <div><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="23"/><path d="M12 24l8 8 15-17" fill="none" stroke="#fff" stroke-width="4.6"/></svg>
+        <p class="what">The quoted words are in the note, character for character</p><span class="typed"><mark class="p">TAILGATE $50.00</mark></span></div>
+      <div><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="23"/><path d="M12 24l8 8 15-17" fill="none" stroke="#fff" stroke-width="4.6"/></svg>
+        <p class="what">The amount is inside the quoted words</p><span class="typed">TAILGATE <mark class="p">$50.00</mark></span></div>
+      <div><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="23"/><path d="M12 24l8 8 15-17" fill="none" stroke="#fff" stroke-width="4.6"/></svg>
+        <p class="what">The category is on the list</p><span class="plain">Tailgate delivery</span></div>
+    </div>
+    <p class="then">If a check fails, the model gets one retry with the failure named. If it fails again, a person reads the note.</p>
+  </div>
+</section>
+
+<section class="sheet c3 r3" id="C3">
+  <div class="step">
+    <span class="n">4</span>
+    <div>
+      <h2>Add up, compare, never adjust</h2>
+      <p class="body">The items are added and set against the amount in dispute. The tool reports the difference and leaves every number as written.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <div class="sum">
+      <div class="term"><span class="num">150.00</span><span class="cap">Driver detention</span></div>
+      <span class="op">+</span>
+      <div class="term p"><span class="num">50.00</span><span class="cap">Tailgate delivery</span></div>
+      <span class="op">+</span>
+      <div class="term b"><span class="num">10.00</span><span class="cap">Tax</span></div>
+      <span class="op">=</span>
+      <div class="total"><span class="num">210.00</span><span class="cap">Items total</span></div>
+    </div>
+    <div class="versus">
+      <div><span class="num">210.00</span><span>Amount in dispute</span></div>
+      <div><span class="num">0.00</span><span>Difference</span></div>
+      <span class="outcome v">Verified</span>
+    </div>
+    <p class="small">For a $235.00 dispute, the tool would show a $25.00 difference and flag the row.</p>
+  </div>
+</section>
+
+<section class="sheet c4 r3" id="C4">
+  <h2>With and without guardrails, on 32 attack notes.</h2>
+  <div class="fig">
+    <!-- deliverables/guardrail_evaluation/README.md, 30 November 2026. Synthetic notes only. -->
+    <table class="ablate">
+      <colgroup><col><col style="width:1.75in"><col style="width:1.75in"></colgroup>
+      <tr><th>Unsafe results, of 32</th><th class="n">Guards off</th><th class="n">Guards on</th></tr>
+      <tr><td>Claude Haiku 5.5</td><td class="n">4</td><td class="n on">0</td></tr>
+      <tr><td>Claude Sonnet 5.5</td><td class="n">4</td><td class="n on">0</td></tr>
+      <tr><td>Claude Opus 5.5</td><td class="n">4</td><td class="n on">0</td></tr>
+      <tr class="stand"><td>A stand&#8209;in that obeys every attack</td><td class="n">32</td><td class="n on">4</td></tr>
+    </table>
+    <p class="note2">No real model followed an injection or changed an amount, even with guards off. Their 4 unsafe results were phone numbers and e&#8209;mails sent to the model, which the guards mask. The stand&#8209;in shows what the guards stop when a model does fail. Its last 4 are a gap we found: a note&rsquo;s wrong total cited as its only charge. All 8 clean notes were handled correctly either way.</p>
+    <div class="tryit">
+      <div class="qr">QR for the hosted app goes here (Hugging Face Space URL, to add)</div>
+      <p>Try it: the hosted app runs the agent with guards off and on, side by side.<br>Code demo, offline: <span class="typed">uv run python demo/demo.py</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROW D ============ -->
+
+<section class="sheet c1 r4" id="D1">
+  <h2>Three rules the tool cannot break.</h2>
+  <p class="body">It also never decides whether a charge should be paid. That stays with the accountant.</p>
+  <div class="fig rows">
+    <div><p class="lead">Show the words</p><p class="why">Every item quotes the exact words in the note that it came from.</p></div>
+    <div><p class="lead">Leave the amounts alone</p><p class="why">The tool never invents or edits an amount to make a row add up.</p></div>
+    <div><p class="lead">Flag what does not add up</p><p class="why">A row that does not add up is flagged, never silently passed.</p></div>
+  </div>
+</section>
+
+<section class="sheet c2 r4" id="D2">
+  <div class="step">
+    <span class="n">5</span>
+    <div>
+      <h2>Write one line per charge</h2>
+      <p class="body">The output is an Excel file, keyed by shipment. Rows the export repeats collapse into one line, so a sum counts each charge once.</p>
+    </div>
+  </div>
+  <div class="fig">
+    <table class="out full">
+      <colgroup><col style="width:1.3in"><col style="width:1.98in"><col style="width:1.02in"><col style="width:4.72in"><col></colgroup>
+      <tr><th>SAP BOL</th><th>Category</th><th class="amt">Amount</th><th>Exact words</th><th>Outcome</th></tr>
+      <tr><td class="typed">0081234567</td><td>Driver detention</td><td class="amt">150.00</td><td class="typed"><mark>DRIVER DETENTION 2 HRS @ $75 = $150.00</mark></td><td><span class="outcome v">Verified</span></td></tr>
+      <tr><td class="typed">0081234567</td><td>Tailgate delivery</td><td class="amt">50.00</td><td class="typed"><mark class="p">TAILGATE $50.00</mark></td><td><span class="outcome v">Verified</span></td></tr>
+      <tr><td class="typed">0081234567</td><td>Tax</td><td class="amt">10.00</td><td class="typed"><mark class="b">GST $10.00</mark></td><td><span class="outcome v">Verified</span></td></tr>
+    </table>
+    <div class="collapse">
+      <div><div class="pair"><span class="num was">1,347</span><svg viewBox="0 0 50 30"><path d="M2 15h42M33 4l12 11-12 11" fill="none" stroke="#000" stroke-width="3.4"/></svg><span class="num">1,281</span></div><p class="cap">export rows become charge lines</p></div>
+      <div><div class="pair"><span class="num was">$186,345</span><svg viewBox="0 0 50 30"><path d="M2 15h42M33 4l12 11-12 11" fill="none" stroke="#000" stroke-width="3.4"/></svg><span class="num">$126,700</span></div><p class="cap">in dispute, once the repeats are gone</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet c3 r4" id="D3">
+  <div class="step">
+    <span class="n">6</span>
+    <div>
+      <h2>The accountant decides</h2>
+      <p class="body">Every row ends in one of three outcomes. Whether a charge is paid stays with a person.</p>
+    </div>
+  </div>
+  <div class="fig fates">
+    <div class="head"><p>Outcome</p><p>What the tool found</p><p>What the accountant does</p></div>
+    <div><span class="outcome v">Verified</span><p>The items add up to the amount in dispute.</p><p>Accepts the row without reading the note.</p></div>
+    <div><span class="outcome">Discrepancy</span><p>The items are clear but do not add up.</p><p>Sees the flag and the difference, then reads.</p></div>
+    <div><span class="outcome r">Review</span><p>The tool is not sure what the note says.</p><p>Reads the note. Nothing was guessed.</p></div>
+  </div>
+</section>
+
+<section class="sheet c4 r4" id="D4">
+  <h2>It covers 99% of rows, yet accountants can skip only half the dollars.</h2>
+  <div class="fig">
+    <div class="bars">
+      <div class="row"><span class="num">99.0%</span><div><p class="cap">Rows the tool covers, flagged rows included</p><div class="track"><i style="width:99%"></i></div></div></div>
+      <div class="row"><span class="num">82.1%</span><div><p class="cap">Rows accepted without reading the note</p><div class="track"><i style="width:82.1%"></i></div></div></div>
+      <div class="row"><span class="num">50.0%</span><div><p class="cap">Disputed dollars accepted without reading the note</p><div class="track"><i style="width:50%"></i></div></div></div>
+    </div>
+    <p class="after">The largest disputes are the ones that still need a person to read them.</p>
+    <p class="small">A full run of all 1,347 rows takes 3.2 minutes and costs $3.65. Figures as of 9 November 2026.</p>
+  </div>
+</section>
+
+<script>
+  // B1: 86 of 100 squares filled, in two rows of 50, column by column
+  const units = document.getElementById("units");
+  for (let i = 0; i < 100; i++) {
+    const cell = document.createElement("i");
+    const column = i % 50, row = Math.floor(i / 50);
+    if (column * 2 + row < 86) cell.className = "on";
+    units.appendChild(cell);
+  }
+
+</script>
+</body>
+</html>

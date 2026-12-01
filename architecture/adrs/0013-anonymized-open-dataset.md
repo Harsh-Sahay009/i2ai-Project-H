@@ -36,4 +36,4 @@ On 2026-11-02 the team confirmed that this file is free, open and publicly avail
 ## Open items
 
 - Add the public link for the file to `data.source_ref`.
-- The scope says changes after approval are agreed in writing. One line from Jake confirming this dataset may go to an external model should be recorded in `data.source_ref`.
+- The scope says changes after approval are agreed in writing. One line from the client contact confirming this dataset may go to an external model should be recorded in `data.source_ref`.

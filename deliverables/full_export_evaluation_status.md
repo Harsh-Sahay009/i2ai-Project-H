@@ -13,7 +13,7 @@ The same-model full-export evaluation is **incomplete because of repeated HTTP 5
 
 ## Resume
 
-From `/Users/harshsahay/.codex/workspaces/i2ai-Project-H`, once service availability recovers:
+From `<local checkout of i2ai-Project-H>`, once service availability recovers:
 
 ```bash
 .venv/bin/python data/review/run_lite_full_slow_retries.py

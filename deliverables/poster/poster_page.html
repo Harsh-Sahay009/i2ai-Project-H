@@ -1,0 +1,341 @@
+<title>Freight Invoice Itemizer Poster</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=PT+Mono&display=swap">
+<style>
+/* Layout: the tri-fold board drawn to scale (12 | 24 | 12 in), each letter sheet a button that opens it large. */
+:root {
+  --bg: #eef0f2;        /* the grey of the poster's own chart tiles, one step lighter */
+  --surface: #ffffff;
+  --fg: #0c0d0f;
+  --muted: #555c66;
+  --line: #c3c8ce;
+  --board: #dde0e4;     /* the cardboard behind the sheets */
+  --mark: #ffe84d;      /* the poster's highlighter */
+  --mark-ink: #000000;
+  --paper: #ffffff;     /* the sheets are printed paper in both themes */
+  --display: "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  --text: "Barlow", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  --code: "PT Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #121417; --surface: #1b1e22; --fg: #eceef0; --muted: #a2a9b3; --line: #353a42; --board: #262a30; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #121417; --surface: #1b1e22; --fg: #eceef0; --muted: #a2a9b3; --line: #353a42; --board: #262a30; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 1.0625rem/1.5 var(--text); }
+.wrap { max-width: 78rem; margin: 0 auto; padding-block: 2.5rem 4rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 3rem; }
+h1, h2 { font-family: var(--display); font-weight: 700; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.8rem, 8vw, 5.5rem); line-height: 0.92; letter-spacing: -0.005em; }
+h2 { font-size: 1.9rem; line-height: 1.05; }
+p { margin: 0; }
+.lede { max-width: 42rem; font-size: 1.2rem; line-height: 1.45; margin-top: 1rem; }
+.facts { display: flex; flex-wrap: wrap; gap: 0.5rem 2.25rem; margin: 1.5rem 0 0; padding: 0; list-style: none; color: var(--muted); }
+.facts b { color: var(--fg); font-weight: 600; }
+
+/* the board, to scale: 48 in wide, sheets 11 in, folds at 12 and 36 in */
+.board-scroll { overflow-x: auto; }
+.board { min-width: 46rem; position: relative; background: var(--board); border: 1px solid var(--line);
+  display: grid; grid-template-columns: 11fr 22fr 11fr; column-gap: 3.125%; padding: 2.083% 1.042%; }
+.board::before, .board::after { content: ""; position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--muted); opacity: 0.7; }
+.board::before { left: 25%; } .board::after { left: 75%; }
+.panel { display: grid; }
+.panel.center { grid-template-columns: 1fr 1fr; }
+.sheet { all: unset; display: block; cursor: zoom-in; position: relative; background: var(--paper); aspect-ratio: 11 / 8.5;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14); }
+.sheet img { display: block; width: 100%; height: 100%; }
+.sheet::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14); pointer-events: none; }
+.sheet:hover::after { box-shadow: inset 0 0 0 3px var(--mark); }
+.sheet:focus-visible::after { box-shadow: inset 0 0 0 4px var(--mark), inset 0 0 0 6px #000; }
+.panels { min-width: 46rem; display: grid; grid-template-columns: 11fr 22fr 11fr; column-gap: 3.125%; padding: 0.6rem 1.042% 0;
+  color: var(--muted); font-size: 0.95rem; text-align: center; }
+.hint { color: var(--muted); font-size: 0.95rem; margin-top: 0.75rem; }
+
+/* index of sheets */
+.index { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0 2rem; }
+.index li { border-top: 1px solid var(--line); }
+.index button { all: unset; cursor: pointer; display: flex; gap: 0.9rem; align-items: baseline; width: 100%; padding: 0.6rem 0; }
+.index button:hover span:last-child { background: var(--mark); color: var(--mark-ink); }
+.index button:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.index .code { font-family: var(--code); font-size: 0.9rem; color: var(--muted); flex: none; width: 1.8rem; }
+
+/* speaker notes, in speaking order */
+.notes-intro { max-width: 46rem; margin-top: 0.75rem; }
+.core { background: var(--mark); color: var(--mark-ink); font-weight: 600; font-size: 0.85rem; padding: 0.05em 0.45em; white-space: nowrap; }
+.notes { list-style: none; margin: 1.5rem 0 0; padding: 0; }
+.notes li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); column-gap: 1.5rem; padding: 1.15rem 0 1.25rem; border-top: 1px solid var(--line); }
+.notes .meta { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+.notes .order { font: 700 2.4rem/0.9 var(--display); }
+.notes .code { font-family: var(--code); font-size: 0.9rem; color: var(--muted); }
+.notes .time { font-size: 0.9rem; color: var(--muted); }
+.notes h3 { font: 600 1.2rem/1.3 var(--text); margin: 0 0 0.45rem; }
+.notes p { max-width: 46rem; }
+.notes p + p { margin-top: 0.4rem; }
+.notes p b { font-weight: 600; }
+.notes .open { all: unset; cursor: pointer; margin-top: 0.6rem; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 0.2em; color: var(--muted); }
+.notes .open:hover { color: var(--fg); }
+.notes .open:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+@media (max-width: 40rem) {
+  .notes li { grid-template-columns: minmax(0, 1fr); }
+  .notes .meta { flex-direction: row; align-items: baseline; gap: 0.8rem; margin-bottom: 0.5rem; }
+  .notes .order { font-size: 1.8rem; }
+}
+
+/* print and mount */
+.mount { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2.5rem; align-items: start; }
+.mount ol { margin: 1.25rem 0 0; padding-left: 1.3rem; display: grid; gap: 0.7rem; max-width: 34rem; }
+.mount figure { margin: 0; background: var(--paper); border: 1px solid var(--line); }
+.mount img { display: block; width: 100%; height: auto; }
+.note { color: var(--muted); font-size: 0.95rem; margin-top: 1.25rem; max-width: 34rem; }
+@media (max-width: 52rem) { .mount { grid-template-columns: minmax(0, 1fr); } }
+
+/* one sheet, large */
+dialog { border: 0; padding: 0; background: var(--surface); color: var(--fg); width: min(96vw, 84rem); max-width: none; max-height: 94vh; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+.viewer { display: flex; flex-direction: column; max-height: 94vh; }
+.viewer header { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--line); }
+.viewer header p { font-weight: 600; margin-right: auto; min-width: 0; }
+.viewer header .code { font-family: var(--code); font-weight: 400; color: var(--muted); margin-right: 0.6rem; }
+.viewer button { font: 500 0.95rem/1 var(--text); color: var(--fg); background: transparent; border: 1px solid var(--line); padding: 0.55rem 0.8rem; cursor: pointer; white-space: nowrap; }
+.viewer button:hover { background: var(--mark); color: var(--mark-ink); border-color: var(--mark); }
+.viewer button:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.stage { overflow: auto; background: var(--board); padding: 1rem; }
+.stage img { display: block; width: 100%; max-width: none; height: auto; background: var(--paper); cursor: zoom-in; }
+.stage.zoomed img { width: 200%; cursor: zoom-out; }
+@media (max-width: 40rem) { .viewer header { flex-wrap: wrap; } .viewer header p { flex-basis: 100%; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Freight Invoice Itemizer</h1>
+    <p class="lede">The team&rsquo;s tri-fold poster, built from letter sheets. It follows one invented dispute note through the six steps of the tool, with the data, the architecture and the results on the side panels.</p>
+    <ul class="facts">
+      <li><b>48 &times; 36 in</b> board</li>
+      <li><b>16</b> letter sheets, landscape</li>
+      <li><b>4 across, 4 down</b>, no trimming</li>
+      <li>Figures as of <b>9 November 2026</b></li>
+    </ul>
+  </header>
+
+  <section aria-labelledby="board-title">
+    <h2 id="board-title">The assembled board</h2>
+    <p class="hint">Open any sheet to read it at full size.</p>
+    <div class="board-scroll" style="margin-top:1rem">
+      <div class="board" id="board">
+        <div class="panel" data-columns="1"></div>
+        <div class="panel center" data-columns="2 3"></div>
+        <div class="panel" data-columns="4"></div>
+      </div>
+      <div class="panels"><span>Left panel, 12 in</span><span>Center panel, 24 in</span><span>Right panel, 12 in</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="index-title">
+    <h2 id="index-title">The sixteen sheets</h2>
+    <ol class="index" id="index"></ol>
+  </section>
+
+  <section aria-labelledby="notes-title">
+    <h2 id="notes-title">Speaker notes</h2>
+    <p class="notes-intro">Walk the board the way it reads: the title, down the left panel, the six steps in the center, then down the right panel. At these timings the talk runs about six minutes. For a three-minute version, speak only to the sheets marked <span class="core">core</span>.</p>
+    <ol class="notes" id="notes"></ol>
+  </section>
+
+  <section aria-labelledby="mount-title">
+    <h2 id="mount-title">Print and mount</h2>
+    <div class="mount">
+      <div>
+        <ol>
+          <li>Print <b>poster_sheets.pdf</b> on 16 letter sheets, landscape, at 100% (&ldquo;actual size&rdquo;), not &ldquo;fit to page&rdquo;.</li>
+          <li>Do not trim. The sheets are white like the board, and nothing prints near an edge.</li>
+          <li>Each sheet carries its code in the bottom right corner: a letter for the row, a number for the column.</li>
+          <li>Start with A2 and A3. Their shared edge sits on the board&rsquo;s center line, 1 in below the top.</li>
+          <li>Work down the center panel. Sheets touch edge to edge, with no gap and no overlap.</li>
+          <li>Center each side column on its panel: &frac12; in from the fold and from the outer edge.</li>
+        </ol>
+        <p class="note">The print file, the 300 dpi images and the source are in <b>deliverables/poster</b> in the project folder. The example note on the poster is invented; no note from the dataset appears.</p>
+      </div>
+      <figure><img src="assembly_guide.png" alt="Diagram of the board with the sixteen sheets in place: one column on each side panel and two on the center panel, four rows each." width="2200" height="1700"></figure>
+    </div>
+  </section>
+</div>
+
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer">
+    <header>
+      <p id="viewer-title"><span class="code" id="viewer-code"></span><span id="viewer-name"></span></p>
+      <button type="button" id="prev">Previous</button>
+      <button type="button" id="next">Next</button>
+      <button type="button" id="zoom">Zoom in</button>
+      <button type="button" id="close">Close</button>
+    </header>
+    <div class="stage" id="stage"><img id="viewer-image" alt="" width="3300" height="2550"></div>
+  </div>
+</dialog>
+
+<script>
+  const SHEETS = [
+    ["A1", "The data, before and after"], ["A2", "Title"], ["A3", "Summary, team and repository"], ["A4", "Architecture: the 19 containers"],
+    ["B1", "The catch-all reason code"], ["B2", "Step 1: load the weekly export"], ["B3", "Step 2: a model reads the note"], ["B4", "The agent’s tools and guards"],
+    ["C1", "Charges in each category"], ["C2", "Step 3: plain code checks the answer"], ["C3", "Step 4: add up, compare, never adjust"], ["C4", "Dollars in each category"],
+    ["D1", "Three rules the tool cannot break"], ["D2", "Step 5: write one line per charge"], ["D3", "Step 6: the accountant decides"], ["D4", "Coverage and work saved"],
+  ].map(([code, name]) => ({ code, name }));
+
+  const viewer = document.getElementById("viewer"), stage = document.getElementById("stage"), image = document.getElementById("viewer-image");
+  const zoom = document.getElementById("zoom");
+  let current = 0;
+
+  function show(index) {
+    current = (index + SHEETS.length) % SHEETS.length;
+    const sheet = SHEETS[current];
+    document.getElementById("viewer-code").textContent = sheet.code;
+    document.getElementById("viewer-name").textContent = sheet.name;
+    image.src = "sheets/sheet-" + sheet.code + ".png";
+    image.alt = "Sheet " + sheet.code + ": " + sheet.name;
+    stage.classList.remove("zoomed"); zoom.textContent = "Zoom in"; stage.scrollTo(0, 0);
+    if (!viewer.open) viewer.showModal();
+    if (location.hash !== "#" + sheet.code) location.hash = sheet.code;
+  }
+  function toggleZoom() {
+    const zoomed = stage.classList.toggle("zoomed");
+    zoom.textContent = zoomed ? "Zoom out" : "Zoom in";
+  }
+
+  // the board, panel by panel, and the index
+  const index = document.getElementById("index");
+  for (const panel of document.querySelectorAll(".panel")) {
+    const columns = panel.dataset.columns.split(" ");
+    for (const row of "ABCD") for (const column of columns) {
+      const at = SHEETS.findIndex(sheet => sheet.code === row + column), sheet = SHEETS[at];
+      const button = document.createElement("button");
+      button.className = "sheet"; button.type = "button"; button.id = "open-" + sheet.code;
+      button.setAttribute("aria-label", "Open sheet " + sheet.code + ": " + sheet.name);
+      button.innerHTML = '<img src="web/sheet-' + sheet.code + '.png" alt="" width="1320" height="1020">';
+      button.addEventListener("click", () => show(at));
+      panel.appendChild(button);
+    }
+  }
+  SHEETS.forEach((sheet, at) => {
+    const item = document.createElement("li"), button = document.createElement("button");
+    button.type = "button"; button.id = "list-" + sheet.code;
+    button.innerHTML = '<span class="code">' + sheet.code + "</span><span>" + sheet.name + "</span>";
+    button.addEventListener("click", () => show(at));
+    item.appendChild(button); index.appendChild(item);
+  });
+
+  // speaker notes, in the order the sheets are spoken to
+  const NOTES = [
+    { code: "A2", time: "10 s",
+      say: "Give the one-sentence version before anything else: the tool reads the note behind each freight dispute and lists the charges in it.",
+      point: "Nothing yet. Stand to the side, so the title stays visible while you speak.",
+      asked: "What is a freight dispute? A carrier billed more than PPG\u2019s estimate, and someone has to work out why." },
+    { code: "A3", time: "20 s",
+      say: "Name the team and the client, then set up the device: one invented note and three colors run through the whole poster.",
+      point: "The three highlighter swatches, then the QR code for the repository.",
+      asked: "Why is the note invented? The real notes belong to the client and stay private. Every figure on the poster is an aggregate." },
+    { code: "A1", time: "30 s", core: true,
+      say: "Start from the grey rows. The export repeats a charge once for each invoice and labels all of it \u201cother\u201d, so nobody can sum it or sort it. After the tool, each charge is one line, with a category and the words it came from.",
+      point: "The Reason Code column, then the grey rows, then the highlighted quotes in the lower table.",
+      asked: "Are these real rows? The column names are the export\u2019s own. The values are invented." },
+    { code: "B1", time: "20 s", core: true,
+      say: "This is why accountants read every note by hand: 86% of the 1,347 rows carry the same catch-all code.",
+      point: "The 86%, then the 729. Identical notes repeat, so the tool reads 729 notes, not 1,347.",
+      asked: "How typical is this? It is one sample export: 18 carriers and $186,345 in dispute. Say plainly that there is only one." },
+    { code: "C1", time: "15 s",
+      say: "Nineteen categories and a catch-all, confirmed with the client. One of them, purchased transportation, holds 805 of the 1,442 charges.",
+      point: "The top bar, then \u201cOther or unmapped\u201d at 20. A short \u201cother\u201d bar means the list is nearly complete.",
+      asked: "Who wrote the categories? A model drafted them from the notes, and the client confirmed the grouping on 5 November." },
+    { code: "D1", time: "20 s",
+      say: "Read the three rules as promises to the accountant, and say that code enforces them. They are not requests to the model. Then hand over to the center panel: the six steps exist to keep these promises.",
+      point: "Each rule once, then sweep across to step 1.",
+      asked: "Who decides what is paid? Always the accountant. The tool never approves or rejects a charge." },
+    { code: "B2", time: "25 s",
+      say: "This is the real page, running on the accountant\u2019s own machine. Before anything is spent, it shows the rows, the notes and the cost.",
+      point: "\u201cEstimated cost: about $3.58\u201d, then \u201cStart the run\u201d.",
+      asked: "Where does the data go? The page is local, but the note text is sent to the model provider. Say so directly, and do not say the data never leaves the machine." },
+    { code: "B3", time: "30 s", core: true,
+      say: "Trace each color from the note to its amount. The model has to quote the words. It also has to leave out the $210.00, which is the note\u2019s own total, and the $75, which is a rate.",
+      point: "Yellow, pink and blue in order, then the unhighlighted \u201c$210.00\u201d.",
+      asked: "What if a note tries to give the model instructions? The note is treated as data. A note that tries goes to a person, with that reason attached." },
+    { code: "C2", time: "25 s", core: true,
+      say: "Use the line on the sheet: the model does not grade itself. Three checks run in plain code on every item, with one retry and then a person.",
+      point: "The pink \u201c$50.00\u201d inside the quoted words.",
+      asked: "How often is the retry needed? Rarely. On the full run with Claude Opus, no answer had to be retried." },
+    { code: "C3", time: "20 s", core: true,
+      say: "Read the sum aloud, then the counter-example: for a $235.00 dispute the tool shows a $25.00 difference and flags the row. It never changes a number to make a row add up.",
+      point: "The three colored amounts, then \u201cVerified\u201d.",
+      asked: "What about rounding? The items must match the amount in dispute to the cent." },
+    { code: "D2", time: "25 s", core: true,
+      say: "The client asked for this at the 5 November review: one line for each charge on each shipment. Taking out the repeated rows moves the amount in dispute from $186,345 to $126,700.",
+      point: "The two arrows at the bottom of the sheet.",
+      asked: "Is anything lost? No. Each line lists the export rows it came from. Forty-two lines may still describe the same dollars twice, and they are flagged, not removed." },
+    { code: "D3", time: "15 s",
+      say: "Close the center panel here: the tool sorts every row into one of three outcomes, and a person decides. On \u201cReview\u201d, stress that nothing was guessed.",
+      point: "The three outcome marks, top to bottom.",
+      asked: "What happens to a discrepancy? The accountant sees the flag and the difference, and then reads the note." },
+    { code: "A4", time: "25 s",
+      say: "Do not walk through the boxes. Give three ideas: one path for the weekly run, a shared core that lets every number be rerun, and a model provider kept outside, behind a router, so the model can be swapped.",
+      point: "The heavy row, then the grey row, then the dashed box on the right.",
+      asked: "What is built today? The path of the weekly run works now, from the upload page to the output file and the KPIs. The agent tools, the guardrail layer and the review screens are specified and still to build." },
+    { code: "B4", time: "30 s",
+      say: "The model picks the next step, but it never does arithmetic and never has the last word: tools compute, and guards decide. Say up front that today this runs as a fixed check-and-retry loop, and that the tool-calling loop is the next build.",
+      point: "compute_rate_times_quantity, then the two tools that end the loop.",
+      asked: "Is it really an agent? Describe the design: at most eight steps, eight tools and two ways out. Then repeat what runs today." },
+    { code: "C4", time: "25 s",
+      say: "Set this against the bar chart on the left panel. Purchased transportation is 56% of the charges but 29% of the dollars, and nine short-paid invoices alone are 18% of the dollars.",
+      point: "The largest tile, then \u201cShort paid invoice, 9 charges\u201d.",
+      asked: "What is in \u201cOther or unmapped\u201d, at 7%? Twenty charges that fit no category. They are the first place to look for a category the list is missing." },
+    { code: "D4", time: "30 s", core: true,
+      say: "Finish on the honest number. The tool covers 99% of rows, but accountants can accept 82% of rows and only 50% of dollars without reading, because the largest disputes still need a person.",
+      point: "The third bar. A full run takes 3.2 minutes and costs $3.65.",
+      asked: "How accurate is it? On a 200-note test set the tool agreed with the labels on 192 of 195 notes, and a second model, run as an independent check, on 189 of 197. A model drafted those labels and the independent human check is not finished, so call it agreement, not proven accuracy." },
+  ];
+  const notes = document.getElementById("notes");
+  NOTES.forEach((note, order) => {
+    const at = SHEETS.findIndex(sheet => sheet.code === note.code);
+    const item = document.createElement("li");
+    const meta = document.createElement("div"); meta.className = "meta";
+    const add = (parent, tag, className, text) => {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      element.textContent = text; parent.appendChild(element); return element;
+    };
+    add(meta, "span", "order", String(order + 1));
+    add(meta, "span", "code", "Sheet " + note.code);
+    add(meta, "span", "time", "about " + note.time);
+    if (note.core) add(meta, "span", "core", "core");
+    const text = document.createElement("div");
+    add(text, "h3", "", SHEETS[at].name);
+    for (const [lead, body] of [["Say", note.say], ["Point to", note.point], ["If asked", note.asked]]) {
+      const line = document.createElement("p");
+      add(line, "b", "", lead + ". "); line.appendChild(document.createTextNode(body));
+      text.appendChild(line);
+    }
+    const open = add(text, "button", "open", "Open sheet " + note.code);
+    open.type = "button"; open.id = "note-" + note.code;
+    open.addEventListener("click", () => show(at));
+    item.append(meta, text); notes.appendChild(item);
+  });
+
+  document.getElementById("prev").addEventListener("click", () => show(current - 1));
+  document.getElementById("next").addEventListener("click", () => show(current + 1));
+  document.getElementById("close").addEventListener("click", () => viewer.close());
+  zoom.addEventListener("click", toggleZoom);
+  image.addEventListener("click", toggleZoom);
+  viewer.addEventListener("click", event => { if (event.target === viewer) viewer.close(); });
+  viewer.addEventListener("keydown", event => {
+    if (event.key === "ArrowLeft") show(current - 1);
+    if (event.key === "ArrowRight") show(current + 1);
+  });
+  viewer.addEventListener("close", () => { if (location.hash) location.hash = ""; });
+
+  // a link to #B2 opens sheet B2
+  function fromHash() {
+    const at = SHEETS.findIndex(sheet => "#" + sheet.code === location.hash);
+    if (at >= 0) show(at); else if (viewer.open) viewer.close();
+  }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+</script>

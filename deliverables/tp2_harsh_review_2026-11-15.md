@@ -5,7 +5,7 @@ No inference, prompt tuning or additional model spending was needed.
 
 ## Updated client evidence
 
-Jake's November 10 written reply approves progression to Phase 3 and confirms
+The client contact's November 10 written reply approves progression to Phase 3 and confirms
 the shipment identifier/aggregation direction. Another client approval meeting
 is not needed to establish that permission. It does not prove that every label
 or every scope-change checklist item has been separately approved.
@@ -56,7 +56,7 @@ run `run_816a1969ea3d1581` and matches the source workbook hash. Readback confir
 | 35 and 36 | One joined shipment/description line with 60 handling plus 3 GST; total 63. The gross 63 is not a third item. | Correct extraction and join handling. |
 
 The lumper line retains a legacy Delta discrepancy because the old worksheet
-value is 126. Jake's clarification means that flag is not proof that the 63
+value is 126. The client contact's clarification means that flag is not proof that the 63
 source extraction is wrong. It must not be repaired by adding another 63 fee.
 
 The saved OpenAI output independently has the same categories/amounts for these
@@ -94,7 +94,7 @@ not proof of payment validity or incremental expense over a revised base.
 The review is explicitly AI-assisted. Harsh's earlier overall reference-review
 attestation and specific case answers remain separate provenance. No record
 claims two independent human labelers, 200 new item-level human confirmations,
-or Jake's completed 50-note review. The workbook has blank, editable fields for
+or the client contact's completed 50-note review. The workbook has blank, editable fields for
 real reviewer identity, acceptance/correction and comments.
 
 ### Same-run check and reporting correction
@@ -127,16 +127,16 @@ The machine-readable proposal, baseline comparison and hashes are under
 been established. The technical review packet is complete. Real reviewers must
 confirm or correct the proposed decisions, or the client/course owner must
 explicitly accept assisted review and retained unknowns. Justin coordinates
-Jake's required 50-note review under #31. No human identity or approval event is
+The client contact's required 50-note review under #31. No human identity or approval event is
 invented to close an issue.
 
 ## Suggested corrections to the team's three-page report
 
 - Section 3 / Table 4: balance policy and hazmat/GST checks completed; all 200
   drafts now have an AI-assisted review proposal (193 complete, seven explicitly
-  ambiguous). Human verification and Jake's 50-note review remain open; retain
+  ambiguous). Human verification and the client contact's 50-note review remain open; retain
   the November 20 / November 24 ownership unless the team changes it.
-- Client meeting / scope: add Jake's November 10 written Phase 3 approval and
+- Client meeting / scope: add the client contact's November 10 written Phase 3 approval and
   November 13 amount-field/USD clarification. Do not describe a new approval
   meeting as a TP2 prerequisite.
 - Table 2: label 99.3% as weighted; show 192/195 = 98.46% if giving the exact

@@ -1,0 +1,6 @@
+# The Space's own dependencies (the itemizer source is copied in by build_space.py). Versions as smoke-tested on 2026-11-30.
+gradio==6.32.0
+anthropic==2.15.0
+pydantic>=2.7
+pyyaml>=6.0
+openpyxl>=3.1

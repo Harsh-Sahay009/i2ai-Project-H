@@ -2,6 +2,8 @@
 
 ## 10.1 Technical requirements → where they are met
 
+Status on 30 November 2026: the README's "How each technical requirement is met" table links to what is built. Requirement 3's tool lint is `itemizer agent tools --lint`; the MCP analyst tools are not built.
+
 | # | Requirement | Architecture elements | OpenSpec change(s) | Evidence for judges |
 |---|---|---|---|---|
 | 1 | Agentic workflow (team) and for the client | Itemization Agent; Claude Code + OpenSpec + Structurizr dev loop; MCP analyst tools + client skill | add-itemization-classifier, add-agent-tools, add-skill-folder | §8.5–8.6; OpenSpec history; agent trace in the UI |
@@ -67,13 +69,16 @@ tests/
 
 ## 10.5 References (APA 7)
 
+Checked against the publishers' records (Crossref, conference proceedings) on 30 November 2026. The README carries the list the project report cites.
+
 - Baldwin, C. Y., & Clark, K. B. (2006). Modularity in the design of complex engineering systems. In D. Braha, A. A. Minai, & Y. Bar-Yam (Eds.), *Complex engineered systems* (pp. 175–205). Springer.
+- Debenedetti, E., Zhang, J., Balunović, M., Beurer-Kellner, L., Fischer, M., & Tramèr, F. (2024). AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents. In *Advances in Neural Information Processing Systems 37* (pp. 82895–82920). https://doi.org/10.52202/079017-2636
 - Duncan, W. R. (1994, December). Scoping out a scope statement. *PM Network*. Project Management Institute.
-- Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., & Fritz, M. (2023). Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. In *Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security* (pp. 79–90). ACM.
+- Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., & Fritz, M. (2023). Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. In *Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security* (pp. 79–90). ACM. https://doi.org/10.1145/3605764.3623985
 - Guo, C., Pleiss, G., Sun, Y., & Weinberger, K. Q. (2017). On calibration of modern neural networks. In *Proceedings of the 34th International Conference on Machine Learning* (pp. 1321–1330). PMLR.
-- Jordon, J., Szpruch, L., Houssiau, F., Bottarelli, M., Cherubin, G., Maple, C., Cohen, S. N., & Weller, A. (2022). *Synthetic data: What, why and how?* arXiv. https://arxiv.org/abs/2205.03257
-- Rao, A. S., & DeSantis, [initial]. (2026). *The real AI* [Course text, 94-804 AI Strategy, Carnegie Mellon University]. *(Complete author initial and publisher from the syllabus.)*
+- Jordon, J., Szpruch, L., Houssiau, F., Bottarelli, M., Cherubin, G., Maple, C., Cohen, S. N., & Weller, A. (2022). *Synthetic data: What, why and how?* [Preprint]. arXiv. https://arxiv.org/abs/2205.03257
 - Sculley, D., Holt, G., Golovin, D., Davydov, E., Phillips, T., Ebner, D., Chaudhary, V., Young, M., Crespo, J.-F., & Dennison, D. (2015). Hidden technical debt in machine learning systems. In *Advances in Neural Information Processing Systems 28* (pp. 2503–2511).
-- Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y. (2023). ReAct: Synergizing reasoning and acting in language models. In *International Conference on Learning Representations*.
 - U.S. Food and Drug Administration. (2024). *Marketing submission recommendations for a predetermined change control plan for artificial intelligence-enabled device software functions* [Guidance].
-- **Required course paper:** *to be added.*
+- Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y. (2023). ReAct: Synergizing reasoning and acting in language models. In *The Eleventh International Conference on Learning Representations (ICLR 2023)*. https://arxiv.org/abs/2210.03629
+
+Removed on 30 November 2026: a placeholder for an AI Strategy course text whose authors and publisher could not be verified, and a "required course paper: to be added" line. The research paper the team presents is Greshake et al. (2023), with AgentDojo (2024) for the evaluation method (poster sheet C1).

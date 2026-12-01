@@ -81,7 +81,7 @@ def check_external_send(ws: Workspace) -> set[str]:
         raise ContractError(f"data.dataset_class is {ws.cfg.dataset_class}: no text may go to an external model "
                             "until the file is confirmed as anonymized (ADR 0013)")
     if not ws.cfg.source_ref:
-        raise ContractError("data.source_ref is empty: record where the dataset came from and Jake's confirmation")
+        raise ContractError("data.source_ref is empty: record where the dataset came from and the client contact's confirmation")
     report = ws.read_json("scan_report.json")
     if not report["findings"]:
         return set()

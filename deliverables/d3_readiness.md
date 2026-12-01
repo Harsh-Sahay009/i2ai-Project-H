@@ -36,11 +36,11 @@ The reconstructed split before the correction is retained locally at `data/boots
 | Priority | Work | Completion evidence |
 |---|---|---|
 | 1 | Recover the original experiment if available | Original bootstrap split, packs, labels, runs, KPI ledger and reports, with matching dataset and code identity |
-| 2 | Agree labeling rules, especially balance due | Written interpretation from Jake; matching instructions and prompt for the selected experiment |
+| 2 | Agree labeling rules, especially balance due | Written interpretation from the client contact; matching instructions and prompt for the selected experiment |
 | 3 | Independent labeling | Two real readers label the same 50 TEST notes without seeing each other's answers or tool results; other TEST labels and disagreements completed |
 | 4 | Client category and label review | Actual category approval and review of 50 double-labeled notes; written evidence saved privately |
 | 5 | Run and score | Actual full-data output, manifest, zero invariant violations, frozen/sealed TEST evaluation and explicit provisional/final status |
-| 6 | D3 review with Jake | Prototype demonstrated; review evidence belongs to that run; acceptance status reflects all remaining conditions |
+| 6 | D3 review with the client contact | Prototype demonstrated; review evidence belongs to that run; acceptance status reflects all remaining conditions |
 | 7 | D4/D5 preparation | New-export check, independently verified Level 2 results, reproducible methodology report by December 3 |
 
 The November 5 prototype milestone is next. Additional UI and agent features should follow a credible D3 evaluation rather than delay it.
@@ -56,7 +56,7 @@ Suggested allocation, for the team to agree (no assignments have been made):
 - Two independent readers take `label_A.xlsx` and `label_B.xlsx` (50 common notes).
 - Divide the remaining 150 notes in `label_single.xlsx` by disjoint note IDs; reconcile into one workbook before import. Another reader uses the spot-check pack.
 - A separate development task labels at least 100 notes in `validation.xlsx`. None of its labels become TEST labels.
-- Jake or a PPG accountant reviews the required 50; the team resolves disagreements and records actual evidence.
+- The client contact or a PPG accountant reviews the required 50; the team resolves disagreements and records actual evidence.
 
 Blank packs are not completed ground truth. Existing model-draft review follows `deliverables/reviewing_test_labels.md` after the original artifacts are recovered.
 
@@ -72,7 +72,7 @@ Ask Alejandro for these privately through the team's normal channel; this docume
 
 Back up the local reconstruction before restoring anything. Compare hashes and label provenance; do not merge files from different splits. `doctor` checks local setup, not original-run identity or approval authenticity.
 
-## Questions for Jake / team decisions
+## Questions for the client contact / team decisions
 
 - Does a balance due beside listed charges represent a total or an additional charge? Current code treats it as a total; the historical report identifies conflicting examples. Do not change labels simply to match tool output.
 - Is this specific dataset authorized for an external AI service? The source URL/client confirmation remains unresolved, and the local scan flags 44 notes with possible personal information. No acceptance decision has been recorded here.
