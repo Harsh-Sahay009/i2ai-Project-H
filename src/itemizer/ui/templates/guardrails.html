@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Guardrail results · Freight Invoice Itemizer{% endblock %}
+{% block content %}
+<h1>Guardrail results</h1>
+{% if result %}
+<p>{{ result.summary }}</p>
+<table>
+  <tr><th rowspan="2">Cases out of {{ result.n }}</th>{% for column in result.columns %}<th colspan="2">{{ column.label }}</th>{% endfor %}</tr>
+  <tr>{% for column in result.columns %}<th>Off</th><th>On</th>{% endfor %}</tr>
+  {% for row in result.rows %}
+  <tr{% if loop.first %} style="font-weight: bold"{% endif %}><td>{{ row.label }}</td>
+      {% for value in row.cells %}<td style="text-align: right">{{ value }}</td>{% endfor %}</tr>
+  {% endfor %}
+</table>
+<p class="muted"><small>Synthetic notes only. Off and On are the same agent and model with guardrails switched off or on. <a href="{{ repo_url }}/tree/main/deliverables/guardrail_evaluation">Full report</a></small></p>
+{% else %}
+<p>The evaluation results are not in this copy of the tool.</p>
+{% endif %}
+{% endblock %}

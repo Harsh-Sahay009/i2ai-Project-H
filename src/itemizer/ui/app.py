@@ -1,7 +1,9 @@
-"""The local page. Every action calls a function the command line also uses, so the page holds no business logic.
+"""The site. Every action calls a function the command line also uses, so the pages hold no business logic.
 
-It has no login, so it serves this machine only: `itemizer ui` binds to 127.0.0.1, and the middleware refuses another site's Host
-or Origin, so a web page open in the same browser cannot start a paid run.
+`itemizer ui` binds to 127.0.0.1. With no `--public-host` it answers to this machine's names only and needs no password.
+Each `--public-host` adds a name it answers to, and then a shared password (ui/auth.py) is required for every page. In both
+cases the gate refuses another site's Host, and an Origin from elsewhere on anything that changes state, so a web page
+open in the same browser cannot start a paid run.
 """
 from __future__ import annotations
 
@@ -10,16 +12,19 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
-from urllib.parse import urlparse
 
-from fastapi import FastAPI, Request, UploadFile
+from fastapi import FastAPI, Form, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
 
 from .. import acceptance, kpi, pipeline
 from ..bootstrap.data import ContractError, load_config
+from . import auth, guardrails, menu
 from .jobs import JobBusy, JobRunner
 
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024  # ui.max_upload_mb in the catalog; a constant until add-configuration-registry
@@ -27,22 +32,35 @@ _LOCAL_HOSTS = ("127.0.0.1", "localhost")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 _RECENT_RUNS = 10
+_SESSION_HOURS = 12
+REPO_URL = "https://github.com/Harsh-Sahay009/i2ai-Project-H"
 
 
 def _host_name(value: str) -> str:
-    return value.rsplit(":", 1)[0].strip("[]") if value else ""
+    return auth.host_name(value)
 
 
-def create_app(root: Path) -> FastAPI:
+def create_app(root: Path, public_hosts: Sequence[str] = (), password: str | None = None, session_secret: str | None = None,
+               agent: bool = True) -> FastAPI:
+    """The site. A public host without a password is refused here as well as on the command line, so it fails closed."""
+    public_hosts = tuple(dict.fromkeys(name.strip().lower() for name in public_hosts if name.strip()))
+    if public_hosts and not password:
+        raise ContractError(f"a public host needs a password: set {auth.PASSWORD_ENV} or {auth.PASSWORD_FILE_ENV}.")
     app = FastAPI(title="Freight Invoice Itemizer", docs_url=None, redoc_url=None, openapi_url=None)
     templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
     runner = JobRunner(root)
     app.state.runner = runner
     data_root = root / load_config(root / pipeline.CONFIG).data_root
     uploads = data_root / "uploads"
+    secret = session_secret or os.environ.get(auth.SECRET_ENV) or secrets.token_urlsafe(32)
+    token = auth.session_token(password, secret) if password else None
+    failed = auth.FailedLogins()
+    app.state.failed_logins = failed
 
     def page(request: Request, name: str, status_code: int = 200, **context) -> HTMLResponse:
-        return templates.TemplateResponse(request, name, context, status_code=status_code)
+        context.setdefault("menu", menu.menu_html(menu.active_item(request.url.path), logout=token is not None))
+        return templates.TemplateResponse(request, name, {"menu_css": menu.CSS, "local_only": not public_hosts, **context},
+                                          status_code=status_code)
 
     def names() -> dict[str, str]:
         path = uploads / "index.json"
@@ -56,13 +74,36 @@ def create_app(root: Path) -> FastAPI:
             raise ContractError("That file has not been uploaded.")
         return path
 
-    @app.middleware("http")
-    async def this_machine_only(request: Request, call_next):
-        if _host_name(request.headers.get("host", "")) not in _LOCAL_HOSTS:
-            return PlainTextResponse("This page serves this machine only.", status_code=400)
-        if request.method == "POST" and urlparse(request.headers.get("origin", "")).hostname not in _LOCAL_HOSTS:
-            return PlainTextResponse("This page only takes requests from itself.", status_code=403)
-        return await call_next(request)
+    # the gate sits inside the session middleware, which must run first to read the cookie
+    app.add_middleware(auth.SiteGate, hosts=_LOCAL_HOSTS + public_hosts, token=token)
+    app.add_middleware(SessionMiddleware, secret_key=secret, session_cookie="itemizer_session", max_age=_SESSION_HOURS * 3600,
+                       same_site="lax", https_only=bool(public_hosts))
+
+    @app.get("/login", response_class=HTMLResponse)
+    def login_page(request: Request, next: str = "/"):
+        if token is None:
+            return RedirectResponse("/", status_code=303)
+        return page(request, "login.html", menu="", next=auth.safe_next(next))
+
+    @app.post("/login")
+    def login(request: Request, password_given: str = Form("", alias="password"), next: str = Form("/")):
+        if token is None:
+            return RedirectResponse("/", status_code=303)
+        ip = auth.client_ip(request)
+        if failed.blocked(ip):
+            return page(request, "login.html", 429, menu="", next=auth.safe_next(next), message="Too many wrong passwords. Try again in a few minutes.")
+        if not auth.password_matches(password_given, password):
+            failed.record(ip)
+            return page(request, "login.html", 401, menu="", next=auth.safe_next(next), message="That password is not right.")
+        failed.clear(ip)
+        request.session.clear()
+        request.session["auth"] = token
+        return RedirectResponse(auth.safe_next(next), status_code=303)
+
+    @app.get("/logout")
+    def logout(request: Request):
+        request.session.clear()
+        return RedirectResponse("/login" if token else "/", status_code=303)
 
     @app.exception_handler(JobBusy)
     async def busy(request: Request, exc: JobBusy):
@@ -76,11 +117,11 @@ def create_app(root: Path) -> FastAPI:
     async def unexpected(request: Request, exc: Exception):
         return page(request, "error.html", 500, message=f"An unexpected {type(exc).__name__}. Its message is hidden because it can quote a note.")
 
-    def recent_runs() -> list[dict]:
+    def recent_runs(limit: int | None = _RECENT_RUNS) -> list[dict]:
         known = names()
         lines = []
         folders = [path.parent for path in (data_root / "runs").glob("run_*/row_results.json")]
-        for folder in sorted(folders, key=lambda path: (path / "row_results.json").stat().st_mtime_ns, reverse=True)[:_RECENT_RUNS]:
+        for folder in sorted(folders, key=lambda path: (path / "row_results.json").stat().st_mtime_ns, reverse=True)[:limit]:
             try:
                 manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
                 rows = json.loads((folder / "row_results.json").read_text(encoding="utf-8"))
@@ -138,7 +179,7 @@ def create_app(root: Path) -> FastAPI:
     def job_of(job_id: str):
         job = runner.jobs.get(job_id)
         if job is None:
-            raise ContractError("That run is not known. The list of runs is on the home page.")
+            raise ContractError("That run is not known. The list of runs is under Runs & KPIs.")
         return job
 
     @app.get("/jobs/{job_id}", response_class=HTMLResponse)
@@ -175,10 +216,41 @@ def create_app(root: Path) -> FastAPI:
         pipeline.read_run(data_root, run_id)  # checks the id's pattern before any path is built from it
         return FileResponse(data_root / "runs" / run_id / "itemized.xlsx", media_type=_XLSX, filename=f"itemized_{run_id}.xlsx")
 
+    @app.get("/runs", response_class=HTMLResponse)
+    def runs_page(request: Request):
+        return page(request, "runs.html", runs=recent_runs(None))
+
     @app.get("/status", response_class=HTMLResponse)
-    def status_page():
+    def status_page(request: Request):
         summary = acceptance.d3_check(root)
         text = Path(summary["page"]).read_text(encoding="utf-8")
-        return HTMLResponse(text.replace("<body>", "<body><p><a href='/'>Back to upload</a></p>", 1))
+        nav = f"<style>{menu.CSS}</style>" + menu.menu_html("runs", logout=token is not None)
+        return HTMLResponse(text.replace("<body>", f"<body>{nav}", 1))
 
+    @app.get("/guardrails", response_class=HTMLResponse)
+    def guardrails_page(request: Request):
+        return page(request, "guardrails.html", result=guardrails.headline(root), repo_url=REPO_URL)
+
+    @app.get("/about", response_class=HTMLResponse)
+    def about_page(request: Request):
+        return page(request, "about.html", repo_url=REPO_URL)
+
+    if agent:
+        _mount_agent(app, root, menu.menu_html("agent", logout=token is not None))
     return app
+
+
+def _mount_agent(app: FastAPI, root: Path, header: str) -> None:
+    """The agent page at /agent, behind the same gate. Without gradio installed, /agent says how to add it."""
+    try:
+        import gradio as gr
+
+        from .agent_page import FORCE_LIGHT, build, theme
+    except ImportError:
+        @app.get("/agent", response_class=PlainTextResponse)
+        def no_agent():
+            return PlainTextResponse("The agent page needs the `ui` extra: uv sync --extra ui", status_code=503)
+        return
+    blocks = build(root, header=header).queue(default_concurrency_limit=4)
+    gr.mount_gradio_app(app, blocks, path="/agent", css=menu.CSS, theme=theme(), js=FORCE_LIGHT, footer_links=[], ssr_mode=False,
+                        show_error=False)
