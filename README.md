@@ -4,7 +4,7 @@
 
 Team 22, Project H · 95-891 Introduction to AI, Carnegie Mellon University, Fall 2026 · Client: PPG Industries (named with the client's permission)
 
-[Code demo](demo/demo.py) · [Hosted app](https://i2ai-agent.bottomuplabs.com/) (live) · [Poster](deliverables/poster/poster_assembled.png) · [Guardrail evaluation](deliverables/guardrail_evaluation/README.md) · [Methodology report](deliverables/final_methodology_report.md) · [Kanban board](https://github.com/users/Harsh-Sahay009/projects/4)
+[Code demo](demo/demo.py) · [Hosted app](https://i2ai-itemizer.bottomuplabs.com/) (password-protected) · [Poster](deliverables/poster/poster_assembled.png) · [Guardrail evaluation](deliverables/guardrail_evaluation/README.md) · [Methodology report](deliverables/final_methodology_report.md) · [Kanban board](https://github.com/users/Harsh-Sahay009/projects/4)
 
 [![The poster: the problem, the six steps, the agent and its tools, the research behind the guards, and the results](deliverables/poster/poster_assembled.png)](deliverables/poster/poster_assembled.png)
 
@@ -149,7 +149,7 @@ uv run itemizer agent tools --lint         # the tools, their schemas and the do
 uv run itemizer agent eval --fault-injection --out /tmp/eval   # the with/without-guardrails run, free
 ```
 
-**Hosted app (vibe coding).** [`space/app.py`](space/app.py) is a Gradio app built with Claude Code. Pick or paste a synthetic note, and choose who plays the model: recorded Claude, a rules planner, a stand-in that obeys the attack, or live Claude when a key is set. Then watch the agent plan and act with guardrails off and on, side by side: every tool call, guard decision, item and reconciliation. It is live at <https://i2ai-agent.bottomuplabs.com/>, with live Claude Haiku capped at 6 runs per session and USD 2.00 in total.
+**Hosted app (vibe coding).** `itemizer ui` serves one site, built with Claude Code, behind a shared password (`ITEMIZER_SITE_PASSWORD`, or a file named by `ITEMIZER_SITE_PASSWORD_FILE`; it will not answer to a `--public-host` without one). Its menu: **Itemize** (upload an export, check the cost, run it, download the output Excel), **Runs & KPIs**, **Agent** (the Gradio page from [`space/app.py`](space/app.py): pick or paste a synthetic note, choose recorded Claude, a rules planner, a stand-in that obeys the attack, or live Claude when a key is set, and see every tool call, guard decision, item and reconciliation with guardrails off and on, side by side), **Guardrail results** and **About**. It is at <https://i2ai-itemizer.bottomuplabs.com/> and <https://i2ai-agent.bottomuplabs.com/>, with live Claude Haiku capped at 6 runs per session and USD 2.00 in total.
 
 ![The hosted app](space/screenshot.png)
 
@@ -159,7 +159,7 @@ The batch pipeline on real data (`itemizer ui`, `itemizer run`, `itemizer evalua
 
 | Path | What it holds |
 |---|---|
-| `src/itemizer/` | The batch pipeline (`itemize.py`, `grammar.py`, `output.py`, `kpi.py`), `bootstrap/` for D1 and D2, and `ui/` for the local page |
+| `src/itemizer/` | The batch pipeline (`itemize.py`, `grammar.py`, `output.py`, `kpi.py`), `bootstrap/` for D1 and D2, and `ui/` for the site (pages, login, menu, agent page) |
 | `src/itemizer/agent/` | The agent: `tools.py`, `guardrails.py`, `loop.py`, `models.py` (tool-use adapters and replay), `synth.py`, `evaluate.py` |
 | `demo/`, `space/` | The code demo and the hosted app |
 | `skills/` | Skills and templates for the client and the team |
