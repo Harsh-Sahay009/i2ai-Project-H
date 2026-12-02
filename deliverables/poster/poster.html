@@ -12,7 +12,7 @@
   poster.html          one sheet per page (print this)
   poster.html?board    the 16 sheets placed on the board, as a preview
 
-  The example note is invented. No note from the dataset appears here.
+  The example note is invented. No note from the dataset appears here. Every figure names its model and run date.
   Category data from the output workbook of 9 November 2026 (CATEGORIES, below) is kept for reference; its chart and treemap
   gave way to the research and guardrail panels on 30 November 2026.
 -->
@@ -337,6 +337,48 @@ html.board body::before, html.board body::after {
 html.board body::before { left: 12in; }
 html.board body::after { left: 36in; }
 .tryit .qr.qr-app { border: none; padding: 0; }
+
+/* A3: value line */
+.value { margin-top: 0.3in; font-size: 17pt; line-height: 1.3; border-left: 5pt solid var(--ink); padding-left: 0.18in; max-width: 9.6in; }
+.value b { font-weight: 600; }
+
+/* B2: the Itemize page, as on the hosted site */
+.ui fieldset { border: 1px solid #bbb; padding: 4px 10px 6px; margin: 0 0 0.6em; }
+.ui legend { font-weight: bold; padding: 0 4px; }
+.ui label { display: block; white-space: nowrap; }
+.ui .radio { display: inline-block; width: 0.8em; height: 0.8em; border: 1.3px solid #555; border-radius: 50%; margin-right: 0.35em; vertical-align: -0.05em; }
+.ui .radio.on { background: radial-gradient(#0b5d73 45%, #fff 50%); border-color: #0b5d73; }
+.ui .menu { display: flex; gap: 0.9em; border-bottom: 2px solid #0b5d73; padding-bottom: 0.3em; margin-bottom: 0.7em; color: #0b5d73; white-space: nowrap; }
+.ui .menu b { color: #222; }
+.ui .menu .on { color: #222; font-weight: bold; border-bottom: 3px solid #0b5d73; }
+.ui .button.alt { background: #fff; color: #0b5d73; border: 1.5px solid #0b5d73; padding: 6px 10px; }
+
+/* C1: two papers side by side */
+.papers { display: grid; grid-template-columns: 1.25in 1fr 1fr; column-gap: 0.2in; border-top: 2.4pt solid var(--ink); }
+.papers > * { padding: 0.09in 0 0.08in; border-bottom: 1pt solid var(--ink); }
+.papers .lead { font-weight: 600; font-size: 17pt; line-height: 1.15; }
+.papers .why { font-size: 16pt; line-height: 1.22; }
+.papers .who { font-weight: 600; font-size: 16.5pt; line-height: 1.15; }
+.papers .who i { font-weight: 500; }
+
+/* D4: results */
+.res { border-top: 2.4pt solid var(--ink); }
+.res th { font: 500 13.5pt/1.1 var(--text); color: var(--soft); text-align: right; padding: 0.1in 0.12in 0.07in 0; }
+.res th:first-child { text-align: left; }
+.res td { font-size: 19pt; line-height: 1.1; padding: 0.06in 0.12in 0.04in 0; border-top: 1pt solid var(--ink); vertical-align: middle; }
+.res td.n { font: 700 46pt/0.9 var(--display); text-align: right; padding-top: 0.1in; }
+.res tr:last-child td { border-bottom: 1pt solid var(--ink); }
+#D4 .foot { font-size: 15pt; line-height: 1.25; color: var(--soft); margin-top: 0.08in; }
+#D4 .bars { row-gap: 0.12in; margin-top: 0.12in; }
+#D4 .bars .row { grid-template-columns: 1.95in 1fr; }
+#D4 .bars .num { font-size: 60pt; height: 0.64in; padding-top: 0.07in; }
+#D4 .bars .cap { font-size: 17pt; margin-bottom: 0.06in; }
+#D4 .bars .track { height: 0.26in; }
+#D4 .runhead { margin-top: 0.22in; font-size: 17pt; font-weight: 600; line-height: 1.2; border-top: 2.4pt solid var(--ink); padding-top: 0.1in; }
+#D4 .after { margin-top: 0.14in; font-size: 18pt; }
+
+/* D1: responsible AI and data */
+#D1 .data { margin-top: 0.16in; font-size: 17.5pt; line-height: 1.3; border-left: 5pt solid var(--ink); padding-left: 0.18in; }
 </style>
 <script>
   if (new URLSearchParams(location.search).has("board")) {
@@ -394,6 +436,7 @@ html.board body::after { left: 36in; }
 
 <section class="sheet c3 r1" id="A3">
   <p class="standfirst">The Itemizer reads the note behind each freight dispute and lists the charges in it. Every charge gets a category, an amount and the exact words it came from.</p>
+  <p class="value"><b>Value to PPG:</b> accountants can accept 82% of rows without reading the note (Claude Opus 5.5 pipeline, full export, 3 Nov 2026). <b>Still open:</b> the largest disputes need a person, and minutes saved per dispute are not yet measured with PPG.</p>
   <div class="fig">
     <div class="lower">
       <div class="legend">
@@ -504,42 +547,40 @@ html.board body::after { left: 36in; }
     <span class="n">1</span>
     <div>
       <h2>Load the weekly export</h2>
-      <p class="body">An accountant uploads the Excel file on a local page. Rows with the same note are grouped and read once.</p>
+      <p class="body">An accountant uploads the Excel file and picks the pipeline or the agent. Rows with the same note are read once.</p>
     </div>
   </div>
   <div class="fig">
-    <!-- the tool's own pages: src/itemizer/ui/templates/home.html and precheck.html, with their styles -->
-    <div class="ui-pair">
+    <!-- the hosted site's Itemize and pre-check pages (src/itemizer/ui/templates/home.html, precheck.html), on the synthetic sample -->
+    <div class="ui-pair" style="grid-template-columns: 4.45in 1fr">
       <div class="win">
-        <div class="bar"><i></i><i></i><i></i><span>127.0.0.1:8899</span></div>
-        <div class="ui">
-          <nav><u>Upload</u><u>D1, D2 and D3 status</u></nav>
-          <h1>Freight Invoice Itemizer</h1>
-          <p>Upload the weekly Excel export. You will see what the run would do before it starts, and then get an Excel file with one line per charge.</p>
-          <div class="pick"><span class="choose">Choose File</span><span class="name">AutoPay Dispute Data.xlsx</span><span class="button">Upload</span></div>
-          <p><small>.xlsx only, up to 25 MB. This page runs on this machine only.</small></p>
-          <h2>Recent runs</h2>
-          <p style="margin-bottom:0">No runs yet.</p>
+        <div class="bar"><i></i><i></i><i></i><span>i2ai-itemizer.bottomuplabs.com</span></div>
+        <div class="ui" style="font-size:13.6pt">
+          <div class="menu"><span class="on">Itemize</span><span>Runs &amp; KPIs</span><span>Agent</span><span>About</span></div>
+          <h1>Itemize an export</h1>
+          <fieldset><legend>Algorithm</legend>
+            <label><span class="radio"></span>Pipeline (one call per note)</label>
+            <label><span class="radio on"></span>Agent (tool-calling, guardrails on)</label>
+          </fieldset>
+          <div class="pick"><span class="choose">Choose File</span><span class="button">Upload</span></div>
+          <span class="button alt">Use the sample export</span>
         </div>
       </div>
       <div class="win">
-        <div class="bar"><i></i><i></i><i></i><span>127.0.0.1:8899/uploads</span></div>
-        <div class="ui">
-          <nav><u>Upload</u><u>D1, D2 and D3 status</u></nav>
+        <div class="bar"><i></i><i></i><i></i><span>&hellip;/uploads/3f9c&hellip;?algorithm=agent</span></div>
+        <div class="ui" style="font-size:13.6pt">
           <h1>Check before running</h1>
-          <p>File: <b>AutoPay Dispute Data.xlsx</b></p>
+          <p>File: <b>sample_export.xlsx (synthetic)</b></p>
           <table>
-            <tr><th>Rows</th><td>1347</td></tr>
-            <tr><th>Distinct notes</th><td>729</td></tr>
-            <tr><th>Notes that need a model call</th><td>729</td></tr>
-            <tr><th>Estimated cost</th><td>about $3.58, on claude-opus-5-5. The limit is $20.00</td></tr>
-            <tr><th>What you will get</th><td>The output Excel and the full KPIs, including accuracy on the test set.</td></tr>
+            <tr><th>Rows</th><td>17</td></tr>
+            <tr><th>Distinct notes</th><td>14</td></tr>
+            <tr><th>Estimated cost</th><td>about $0.59, on claude-opus-5-5</td></tr>
           </table>
           <span class="button">Start the run</span>
         </div>
       </div>
     </div>
-    <p class="small">The tool&rsquo;s two opening pages, rebuilt from its own templates, as they look before a first run.</p>
+    <p class="small">The hosted site&rsquo;s Itemize and pre-check pages, on the synthetic sample export. The cost is shown before anything is paid for.</p>
   </div>
 </section>
 
@@ -628,27 +669,34 @@ html.board body::after { left: 36in; }
       <rect class="box dash" x="825" y="441" width="173" height="52" rx="3"/>
       <text class="t b" x="911.5" y="474" style="font-size:19px">Review</text>
     </svg>
-    <p class="small">Built and running on Claude through tool use: 8 tools and 5 guards (input, privacy, tool&#8209;call, output, action), with every step and guard decision logged. The batch run still uses one model call per note, with one retry.</p>
+    <p class="small">Built and running on Claude through tool use: 8 tools and 5 guards (input, privacy, tool&#8209;call, output, action), with every step and guard decision logged. Batch runs use the one-call pipeline by default; the agent can be chosen per run.</p>
   </div>
 </section>
 
 <!-- ============ ROW C ============ -->
 
 <section class="sheet c1 r3" id="C1">
-  <h2>The research: text an AI reads can carry orders.</h2>
-  <p class="cite">Greshake, Abdelnabi, Mishra, Endres, Holz &amp; Fritz (2023), <i>Not what you&rsquo;ve signed up for</i>, ACM AISec&nbsp;&rsquo;23.</p>
+  <h2>The research: two papers behind the guards.</h2>
   <div class="fig">
-    <div class="paper">
-      <div><p class="lead">Their claim</p><p class="why">An AI that reads outside text, such as an e&#8209;mail, a web page or a carrier&rsquo;s note, can be steered by instructions hidden in that text: <i>indirect prompt injection</i>.</p></div>
-      <div><p class="lead">Their method</p><p class="why">They planted instructions in data that real AI apps retrieve, and got them to leak data, give wrong answers and take actions their users never asked for.</p></div>
-      <div><p class="lead">What we did</p><p class="why">Every note is treated as untrusted data: fenced off, scanned for orders and sent to a person if it holds any. No amount can come from the note&rsquo;s say&#8209;so: only a tool can produce one.</p></div>
-      <div><p class="lead">How we tested</p><p class="why">As AgentDojo (2024) does for agents, we scored each attack with guards off and on, on the same tasks.</p></div>
+    <div class="papers">
+      <span></span>
+      <p class="who">Greshake et al. (2023)<br><i>ACM AISec &rsquo;23</i></p>
+      <p class="who">Debenedetti et al. (2024)<br><i>AgentDojo, NeurIPS&nbsp;37</i></p>
+      <p class="lead">Their claim</p>
+      <p class="why">An AI that reads outside text, such as an e&#8209;mail or a carrier&rsquo;s note, can be steered by orders hidden in it: <i>indirect prompt injection</i>.</p>
+      <p class="why">A defence for a tool&#8209;using agent must be measured on the same tasks with and without attacks: does it still do its job, and did the attack work?</p>
+      <p class="lead">Their method</p>
+      <p class="why">They planted orders in data that real AI apps read, and made the apps leak data and act unasked.</p>
+      <p class="why">97 tasks and 629 attack cases. Code checks the outcome, not another AI that an attack could fool.</p>
+      <p class="lead">What we did</p>
+      <p class="why">Every note is fenced off as data; a note that gives orders goes to a person; only a tool can produce an amount.</p>
+      <p class="why">The same 40 notes run with guards off and on, scored from how each case was built, never from the model&rsquo;s own account.</p>
     </div>
     <div class="refs">
-      <p><b>References</b> (full list in the README)</p>
-      <p>Debenedetti, E., Zhang, J., Balunovi&#263;, M., Beurer-Kellner, L., Fischer, M., &amp; Tram&egrave;r, F. (2024). AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents. <i>NeurIPS 37</i>, 82895&ndash;82920.</p>
-      <p>Greshake, K., et al. (2023). Not what you&rsquo;ve signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. <i>AISec &rsquo;23</i>, 79&ndash;90. https://doi.org/10.1145/3605764.3623985</p>
-      <p>Yao, S., et al. (2023). ReAct: Synergizing reasoning and acting in language models. <i>ICLR 2023</i>.</p>
+      <p><b>References</b> (APA 7; full list in the README)</p>
+      <p>Debenedetti, E., Zhang, J., Balunovi&#263;, M., Beurer-Kellner, L., Fischer, M., &amp; Tram&egrave;r, F. (2024). AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents. In <i>Advances in Neural Information Processing Systems 37</i> (pp. 82895&ndash;82920). https://doi.org/10.52202/079017-2636</p>
+      <p>Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., &amp; Fritz, M. (2023). Not what you&rsquo;ve signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. In <i>Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security</i> (pp. 79&ndash;90). https://doi.org/10.1145/3605764.3623985</p>
+      <p>Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., &amp; Cao, Y. (2023). ReAct: Synergizing reasoning and acting in language models. In <i>ICLR 2023</i>. https://arxiv.org/abs/2210.03629</p>
     </div>
   </div>
 </section>
@@ -716,7 +764,7 @@ html.board body::after { left: 36in; }
     <p class="note2">No real model followed an injection or changed an amount, even with guards off. Their 4 unsafe results were phone numbers and e&#8209;mails sent to the model, which the guards mask. The stand&#8209;in shows what the guards stop when a model does fail. Its last 4 are a gap we found: a note&rsquo;s wrong total cited as its only charge. All 8 clean notes were handled correctly either way.</p>
     <div class="tryit">
       <div class="qr qr-app"><img src="qr_app.svg" alt="QR code for the hosted app"></div>
-      <p>Try it: <span class="typed">i2ai-agent.bottomuplabs.com</span> runs the agent with guards off and on, side by side (live Claude or recorded).<br>Code demo, offline: <span class="typed">uv run python demo/demo.py</span></p>
+      <p>Try it: <span class="typed">i2ai-agent.bottomuplabs.com</span> (password from the team) runs the agent with guards off and on, side by side, on synthetic notes.<br>Code demo, offline: <span class="typed">uv run python demo/demo.py</span></p>
     </div>
   </div>
 </section>
@@ -724,8 +772,9 @@ html.board body::after { left: 36in; }
 <!-- ============ ROW D ============ -->
 
 <section class="sheet c1 r4" id="D1">
-  <h2>Three rules the tool cannot break.</h2>
-  <p class="body">It also never decides whether a charge should be paid. That stays with the accountant.</p>
+  <h2>Responsible AI: three rules the tool cannot break.</h2>
+  <p class="body">It never decides whether a charge should be paid. That stays with the accountant.</p>
+  <p class="data">The public demo, app and tests use synthetic notes only. Client exports never enter Git. Contact details are masked before any model call.</p>
   <div class="fig rows">
     <div><p class="lead">Show the words</p><p class="why">Every item quotes the exact words in the note that it came from.</p></div>
     <div><p class="lead">Leave the amounts alone</p><p class="why">The tool never invents or edits an amount to make a row add up.</p></div>
@@ -773,15 +822,23 @@ html.board body::after { left: 36in; }
 </section>
 
 <section class="sheet c4 r4" id="D4">
-  <h2>It covers 99% of rows, yet accountants can skip only half the dollars.</h2>
+  <h2>The results, on the client&rsquo;s real notes.</h2>
   <div class="fig">
+    <!-- deliverables/algorithm_comparison/README.md (1 Dec 2026) and openspec/changes/add-d3-thin-path/live-check.md (3 Nov 2026) -->
+    <table class="res">
+      <colgroup><col><col style="width:2.05in"><col style="width:1.75in"><col style="width:1.45in"></colgroup>
+      <tr><th>200 reference notes, Claude Opus 5.5</th><th>Right, of answered</th><th>Strict yield</th><th>To a person</th></tr>
+      <tr><td>Pipeline, one call per note</td><td class="n">98.5%</td><td class="n">96.0%</td><td class="n">5</td></tr>
+      <tr><td>Agent, tool&#8209;calling, guards on</td><td class="n">97.3%</td><td class="n">89.5%</td><td class="n">16</td></tr>
+    </table>
+    <p class="foot">Head-to-head, 1 Dec 2026. Agreement with labels Claude Opus drafted and people reviewed with AI help: not independent accuracy. The agent costs 8&times; more per note, so the pipeline is the default.</p>
+    <p class="runhead">Pipeline on all 1,347 rows (Claude Opus 5.5, 3 Nov 2026): 3.2 minutes, $3.65.</p>
     <div class="bars">
       <div class="row"><span class="num">99.0%</span><div><p class="cap">Rows the tool covers, flagged rows included</p><div class="track"><i style="width:99%"></i></div></div></div>
       <div class="row"><span class="num">82.1%</span><div><p class="cap">Rows accepted without reading the note</p><div class="track"><i style="width:82.1%"></i></div></div></div>
-      <div class="row"><span class="num">50.0%</span><div><p class="cap">Disputed dollars accepted without reading the note</p><div class="track"><i style="width:50%"></i></div></div></div>
+      <div class="row"><span class="num">50.0%</span><div><p class="cap">Disputed dollars accepted without reading</p><div class="track"><i style="width:50%"></i></div></div></div>
     </div>
-    <p class="after">The largest disputes are the ones that still need a person to read them.</p>
-    <p class="small">A full run of all 1,347 rows takes 3.2 minutes and costs $3.65. Figures as of 9 November 2026.</p>
+    <p class="after">The largest disputes still need a person to read them.</p>
   </div>
 </section>
 
