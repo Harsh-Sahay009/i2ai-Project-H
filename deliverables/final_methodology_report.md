@@ -2,6 +2,8 @@
 
 Team 22 / Project H | November 9, 2026
 
+> **Note added 1 December 2026.** The headline figures in this report (95.94% answered-note agreement, 94.5% strict yield) are the batch pipeline on **GPT-5.4 Mini** (`gpt-5.4-mini-2026-03-17`), November 2026. The current results, the pipeline and the tool-calling agent on **Claude Opus 5.5** against the same 200-note reference, are in [`algorithm_comparison/`](algorithm_comparison/README.md). The rest of this report is unchanged.
+
 ## 1. Executive result and delivery boundary
 
 The Freight Invoice Itemizer turns carrier dispute descriptions into categorized
@@ -11,7 +13,7 @@ labeling are complete for the supplied export. This is a bounded delivery of a
 reviewable extraction system, not a certification of payable freight expenses.
 Accountants retain payment and allocation decisions.
 
-The independent OpenAI experiment processed all 729 distinct nonblank notes and
+The independent OpenAI experiment (GPT-5.4 Mini) processed all 729 distinct nonblank notes and
 all 1,347 source rows. On the existing 200-note reference, 189 of 197 answered
 notes matched categories and amounts: 95.94%. Counting abstentions as failures
 gives 189/200, or 94.5%. The original references were model-drafted; the user
@@ -296,7 +298,7 @@ formal acceptance. The final code/report handoff can proceed without claiming
 that those milestones occurred.
 
 Historical evidence is summarized in deliverables/openai_evaluation_results.md,
-deliverables/shipment_review_handoff.md and deliverables/ai_review_2026-11-09.md.
+deliverables/shipment_review_handoff.md and deliverables/archive/ai_review_2026-11-09.md.
 The private dataset, experiment protocols, case decisions, review ledgers and
 label-lock hashes support the aggregates reported here. The November 5 meeting
 record supports the shipment-level output requirement. The public rerun guide

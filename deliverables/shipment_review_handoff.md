@@ -2,7 +2,7 @@
 
 ## Current result
 
-The saved OpenAI evaluation covers all 729 distinct notes / 1,347 source rows.
+The saved OpenAI evaluation (GPT-5.4 Mini) covers all 729 distinct notes / 1,347 source rows.
 Against the existing 200-note reference, category-and-amount matches were
 189/197 covered notes (95.94%); counting abstentions as failures gives 189/200
 (94.5%). These are comparisons to the existing reference, not independently
