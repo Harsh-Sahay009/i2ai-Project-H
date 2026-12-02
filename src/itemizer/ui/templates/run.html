@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Result</h1>
-<p>File: <b>{{ file }}</b>, {{ rows }} rows, on {{ model }}.</p>
+<p>File: <b>{{ file }}</b>, {{ rows }} rows. Algorithm: <b>{{ algorithm_label }}</b>, on {{ model }}.</p>
 <p><a class="button" href="/runs/{{ run_id }}/download">Download the output Excel</a></p>
 <p class="flag"><small>This file holds the tool's answers. Anyone about to check the test labels should not open it first.</small></p>
 

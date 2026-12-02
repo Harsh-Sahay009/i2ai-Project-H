@@ -5,14 +5,29 @@
 <p>Open a run for its outcomes, coverage, accuracy and the output Excel. <a href="/status">Acceptance status</a></p>
 {% if runs %}
 <table>
-  <tr><th>Run</th><th>File</th><th>Set</th><th>Rows</th><th>Outcomes</th><th></th></tr>
+  <tr><th>Run</th><th>File</th><th>Algorithm</th><th>Model</th><th>Set</th><th>Rows</th><th>Outcomes</th><th></th></tr>
   {% for run in runs %}
-  <tr><td>{{ run.run_id }}</td><td>{{ run.file }}</td><td>{{ run.set }}</td><td>{{ run.rows }}</td>
+  <tr><td>{{ run.run_id }}</td><td>{{ run.file }}</td><td>{{ run.algorithm }}</td><td>{{ run.model }}</td><td>{{ run.set }}</td><td>{{ run.rows }}</td>
       <td>{% for name, count in run.outcomes.items() %}{{ name }}: {{ count }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
       <td><a href="/runs/{{ run.run_id }}">Open</a></td></tr>
   {% endfor %}
 </table>
 {% else %}
 <p>No runs yet. Start one under <a href="/">Itemize</a>.</p>
+{% endif %}
+
+<h2 id="comparison">Comparison: pipeline and agent</h2>
+{% if comparison %}
+<p>The same {{ comparison.notes }} reference notes, the same model ({{ comparison.model }}) and the same scoring.</p>
+<table>
+  <tr><th></th>{% for column in comparison.columns %}<th>{{ column }}</th>{% endfor %}</tr>
+  {% for row in comparison.rows %}
+  <tr><td>{{ row.label }}</td>{% for value in row.cells %}<td style="text-align: right">{{ value }}</td>{% endfor %}</tr>
+  {% endfor %}
+</table>
+{% if comparison.paired.all_notes %}<p><small>Paired on the same notes: only the pipeline right on {{ comparison.paired.all_notes.only_pipeline_correct }}, only the agent right on {{ comparison.paired.all_notes.only_agent_correct }} (exact McNemar p = {{ comparison.paired.all_notes.exact_mcnemar_p }}).</small></p>{% endif %}
+<p class="muted"><small>The reference labels were drafted by a model and reviewed with AI assistance, not labelled twice by people. <a href="{{ repo_url }}/tree/main/deliverables/algorithm_comparison">Full comparison</a></small></p>
+{% else %}
+<p>The comparison results are not in this copy of the tool.</p>
 {% endif %}
 {% endblock %}

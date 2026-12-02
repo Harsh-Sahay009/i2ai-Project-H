@@ -462,11 +462,12 @@ def run_command(
     set_name: str = typer.Option(None, "--set", help="train or validation, for development. Without this, all rows."),
     limit: int = typer.Option(None, help="Only this many notes of the set."),
     export: Path = typer.Option(None, help="Another export file. Without this, the dataset file."),
+    algorithm: str = typer.Option("pipeline", help="pipeline (one call per note) or agent (tool-calling, guardrails on)."),
 ) -> None:
     """Itemize an export and write the workbook. A run on all rows of the dataset waits until TEST is frozen."""
     from .pipeline import run
 
-    _show_outcome(run(Path.cwd(), model_name=model, set_name=set_name, limit=limit, export=export))
+    _show_outcome(run(Path.cwd(), model_name=model, set_name=set_name, limit=limit, export=export, algorithm=algorithm))
 
 
 @app.command("evaluate")
@@ -517,6 +518,43 @@ def compare_command(
     report = compare_models(Path.cwd(), [name.strip() for name in models.split(",") if name.strip()], set_name, limit)
     typer.echo(format_table(report))
     typer.echo(f"Report: {report['report_path'].relative_to(Path.cwd())}")
+
+
+@app.command("compare-algorithms")
+@_guard
+def compare_algorithms_command(
+    max_usd: str = typer.Option(..., "--max-usd", help="The cap for every invocation together. No call starts once it is spent."),
+    limit: int = typer.Option(None, help="Only the first this many reference notes, to measure the cost per note first."),
+    model: str = typer.Option(None, help="A name from config/models.yaml. Without this, the default model."),
+    concurrency: int = typer.Option(4, help="Notes run at the same time."),
+    algorithm: list[str] = typer.Option(None, "--algorithm", help="Run only this one. Repeat for both; without it, both."),
+    write: bool = typer.Option(True, help="Write deliverables/algorithm_comparison/results.json and results.md."),
+) -> None:
+    """Run the pipeline and the agent on the 200-note reference with one model and one scorer. Aggregates only."""
+    from decimal import Decimal, InvalidOperation
+
+    from .algorithm_comparison import ALGORITHMS, OUT, run_comparison
+
+    try:
+        cap = Decimal(max_usd)
+        if not cap.is_finite() or cap <= 0:
+            raise InvalidOperation
+    except InvalidOperation:
+        raise ContractError("--max-usd must be a positive amount such as 25") from None
+    chosen = tuple(name for name in ALGORITHMS if not algorithm or name in algorithm)
+    if algorithm and set(algorithm) - set(ALGORITHMS):
+        raise ContractError(f"--algorithm must be one of {', '.join(ALGORITHMS)}")
+
+    def progress(name: str, done: int, total: int, spent) -> None:
+        if done == total or done % 10 == 0:
+            typer.echo(f"{name}: {done}/{total} notes, ${spent:.4f} this invocation", err=True)
+
+    summary = run_comparison(Path.cwd(), cap, limit, concurrency, model_name=model, out=Path.cwd() / OUT if write else None,
+                             algorithms=chosen, progress=progress)
+    _show({"complete": summary["complete"], "notes": summary["notes"], "unanswered": summary["unanswered"],
+           "spend_usd": summary["spend_usd"], "paired": summary.get("paired"),
+           "algorithms": {name: {key: figures[key] for key in ("agreement", "strict_yield", "review_notes", "cost_per_note_usd", "cost_usd")}
+                          for name, figures in summary["algorithms"].items()}})
 
 
 @app.command("ui")

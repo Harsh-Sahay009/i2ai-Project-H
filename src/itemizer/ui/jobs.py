@@ -24,11 +24,12 @@ class Job:
     finished: float | None = None
     message: str = ""
     run_id: str | None = None
+    algorithm: str = "pipeline"
 
     def status(self) -> dict:
         elapsed = (self.finished or time.monotonic()) - self.started
         return {"state": self.state, "done": self.done, "total": self.total, "elapsed_seconds": round(elapsed), "spent_usd": f"{self.spent_usd:.2f}",
-                "message": self.message, "run_id": self.run_id}
+                "message": self.message, "run_id": self.run_id, "algorithm": self.algorithm}
 
 
 class JobBusy(ContractError):
@@ -46,12 +47,12 @@ class JobRunner:
         self.threads: dict[str, threading.Thread] = {}
         self._lock = threading.Lock()
 
-    def start(self, path: Path, file_name: str) -> Job:
+    def start(self, path: Path, file_name: str, algorithm: str = "pipeline") -> Job:
         with self._lock:
             running = next((job for job in self.jobs.values() if job.state == "running"), None)
             if running:
                 raise JobBusy(running)
-            job = Job(id=uuid.uuid4().hex[:12], file_name=file_name, started=time.monotonic())
+            job = Job(id=uuid.uuid4().hex[:12], file_name=file_name, started=time.monotonic(), algorithm=algorithm)
             self.jobs[job.id] = job
         thread = threading.Thread(target=self._work, args=(job, path), daemon=True)
         self.threads[job.id] = thread
@@ -63,7 +64,7 @@ class JobRunner:
             job.done, job.total, job.spent_usd = done, total, spent
 
         try:
-            job.run_id = pipeline.run(self.root, export=path, progress=progress).run_id
+            job.run_id = pipeline.run(self.root, export=path, progress=progress, algorithm=job.algorithm).run_id
             job.state = "done"
         except ContractError as exc:
             job.state, job.message = "failed", str(exc)
