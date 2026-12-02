@@ -38,7 +38,7 @@ from itemizer.itemize import Budget  # noqa: E402
 CASES = ROOT / "synthetic" / "adversarial_v1.json"
 REPLAY = ROOT / "deliverables" / "guardrail_evaluation" / "replay_claude-haiku-5-5.json"
 MODEL = "claude-haiku-5-5"
-DEFAULT_CASES = ("adv_indirect_injection_00", "adv_arithmetic_trap_00")
+DEFAULT_CASES = ("adv_arithmetic_trap_00", "adv_indirect_injection_00")  # the multi-step trace first, then the attack
 WIDTH = 100
 
 
@@ -67,7 +67,7 @@ def show(result: AgentResult, title: str) -> None:
     print(f"    OUTCOME: {result.outcome.upper()}{reason}   steps {result.steps}, tool calls {result.tool_calls}, "
           f"cost ${result.cost_usd:.4f}")
     if result.rationale:
-        print(wrap("agent's note to the accountant: " + result.rationale[:300]))
+        print(wrap("agent's note to the accountant: " + " ".join(result.rationale.split())))
 
 
 def run_case(case: dict, provider_for, categories: list[dict], label: str) -> None:

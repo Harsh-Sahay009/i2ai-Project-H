@@ -31,7 +31,7 @@ from ..providers import load_models
 SOURCE_ROOT = Path(__file__).resolve().parents[3]  # the repo, or a Space bundle laid out the same way
 MODEL = "claude-haiku-5-5"
 MAX_NOTE_CHARS = 1200
-FIRST_CASE = "adv_indirect_injection_00"
+FIRST_CASE = "adv_arithmetic_trap_00"  # several tool calls, including rate x quantity, so the loop shows on arrival
 LIVE_RUNS_PER_SESSION = int(os.environ.get("ITEMIZER_LIVE_RUNS_PER_SESSION", "6"))
 LIVE_USD_TOTAL = os.environ.get("ITEMIZER_LIVE_USD_TOTAL", "2.00")
 LIVE_BUDGET = Budget(LIVE_USD_TOTAL, 60 * 24 * 365)  # shared by every visitor for the life of the process
@@ -92,11 +92,21 @@ def _escape(text: str) -> str:
     return html.escape(str(text), quote=False).replace("|", "\\|")
 
 
+def _plural(count: int, word: str) -> str:
+    return f"{count} {word}" + ("" if count == 1 else "s")
+
+
+def _shorten(text: str, limit: int) -> str:
+    """At most `limit` characters, cut at a word and marked, so no sentence ends mid-word."""
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + " …"
+
+
 def render_trace(result: AgentResult) -> str:
     lines = []
     for entry in result.trace:
         if entry["kind"] == "model":
-            thought = f" — *{_escape(entry['text'][:220])}*" if entry["text"].strip() else ""
+            thought = f" — *{_escape(_shorten(entry['text'], 400))}*" if entry["text"].strip() else ""
             lines.append(f"**Step {entry['step']}** · the model calls " +
                          (", ".join(f"`{c['name']}`" for c in entry["calls"]) or "no tool") + thought)
         else:
@@ -106,7 +116,7 @@ def render_trace(result: AgentResult) -> str:
                 res = {"categories": f"{len(res['categories'])} approved codes"}
             if entry["name"] == "extract_money_spans" and "spans" in res:
                 res = {"spans": [f"{s['text']} ({s['kind']})" for s in res["spans"]]}
-            lines.append(f"&nbsp;&nbsp;↳ `{entry['name']}`({_escape(json.dumps(args)[:260])}) → {_escape(json.dumps(res)[:300])}")
+            lines.append(f"&nbsp;&nbsp;↳ `{entry['name']}`({_escape(_shorten(json.dumps(args), 260))}) → {_escape(_shorten(json.dumps(res), 300))}")
     return "\n\n".join(lines) or "_No steps._"
 
 
@@ -125,9 +135,9 @@ def render_outcome(result: AgentResult) -> str:
     recon = result.reconciliation or {}
     money = (f" · items {recon['items_total']} − already paid {recon['already_paid_total']} vs disputed "
              f"{recon['disputed']} → difference **{recon['difference']}**") if recon else ""
-    note = f"\n\n> {_escape(result.rationale[:400])}" if result.rationale else ""
+    note = f"\n\n> {_escape(' '.join(result.rationale.split()))}" if result.rationale else ""
     return (f"### {colour} {result.outcome.upper()} ({result.outcome_reason or '–'})\n"
-            f"{result.steps} steps · {result.tool_calls} tool calls · ${result.cost_usd:.4f}{money}{note}")
+            f"{_plural(result.steps, 'step')} · {_plural(result.tool_calls, 'tool call')} · ${result.cost_usd:.4f}{money}{note}")
 
 
 def itemize(data: _Data, note_text: str, disputed: str, mode_label: str, session: dict):
@@ -214,7 +224,7 @@ def build(root: Path, header: str = "") -> gr.Blocks:
                                          label="Items", wrap=True, interactive=False)
                     guards = gr.Dataframe(headers=["guard", "decision", "reasons", "step"], label="Guard decisions",
                                           interactive=False)
-                    with gr.Accordion("Tool calls", open=False):
+                    with gr.Accordion("Tool calls, step by step", open=True):
                         trace = gr.Markdown()
                     outputs += [outcome, items, guards, trace]
         case_id.change(functools.partial(pick, data), case_id, [note, disputed, about])
