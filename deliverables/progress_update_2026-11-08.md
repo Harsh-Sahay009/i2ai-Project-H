@@ -9,7 +9,7 @@ categories, amounts and supporting source words. Accountants retain payment
 decisions. The working pipeline loads the supplied export, validates structured
 model answers, retains evidence and produces item/row results.
 
-An independent OpenAI comparison and complete source-data run have finished:
+An independent OpenAI comparison (GPT-5.4 Mini) and complete source-data run have finished:
 729 distinct descriptions across 1,347 rows. Against the existing 200-note
 reference, 189 of 197 covered notes match category and amount (95.94%); the strict
 result including three abstentions is 189/200 (94.5%). These are reference

@@ -39,7 +39,7 @@ Files: `src/itemizer/readiness.py`, `src/itemizer/cli.py`, `tests/test_readiness
 
 ## 4. Prepare handoff and human review
 
-Files: `README.md`, `deliverables/d3_readiness.md`; generated outputs under ignored `data/`.
+Files: `README.md`, `deliverables/archive/d3_readiness.md`; generated outputs under ignored `data/`.
 
 - [x] Document fresh-clone setup, doctor semantics, original-artifact recovery, human labeling, and model-run prerequisites.
 - [x] Produce D1 HTML and blind packs using `gt approval-doc` and `gt label-packs` on the corrected local reconstruction; verify sheet structure and note memberships without importing labels.

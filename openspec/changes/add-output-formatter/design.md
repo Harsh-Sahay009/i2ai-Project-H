@@ -26,4 +26,4 @@ C4 container **Output Formatter**. Placement: **common core** (output contract).
 ## Open Questions
 
 - Does PPG want a currency column per item or per row only?
-- Final table layout. The team's example sheet is not final, and a simpler layout with a largest-disputes view is proposed in `scope_alignment.md`. This change's spec is updated once the team chooses.
+- Final table layout. The team's example sheet is not final, and a simpler layout with a largest-disputes view is proposed in `docs/scope_alignment.md`. This change's spec is updated once the team chooses.
