@@ -43,9 +43,9 @@ The design rule: **the model decides, tools compute, guards decide what counts.*
 There are two ways to run it:
 
 * **The batch pipeline** (`itemizer run`, `itemizer ui`) makes one structured LLM call per distinct note, with one retry, and writes an Excel workbook keyed by SAP BOL. It produced the extraction results below.
-* **The tool-calling agent** (`itemizer agent run`, the demo and the hosted app) runs the bounded ReAct-style loop above with 8 custom tools and 5 guards, and records every step.
+* **The tool-calling agent** (`itemizer agent run`, the demo and the hosted app) runs the bounded ReAct-style loop above with 8 custom tools and 5 guards, and records every step. `itemizer run --algorithm agent` and the Itemize page run it over a whole export, with every guard on, into the same workbook and KPIs.
 
-The full design is a C4 model (`architecture/`, 19 containers designed, 9 built), 17 ADRs and 26 OpenSpec changes.
+The full design is a C4 model (`architecture/`, 19 containers designed, 9 built), 18 ADRs and 27 OpenSpec changes.
 
 ## How each technical requirement is met
 
@@ -77,7 +77,16 @@ On Claude Haiku 5.5, a note that gets itemized takes 3 to 4 steps and about 6 to
 
 ## Evaluation results
 
-**Extraction quality** (batch pipeline, from the [methodology report](deliverables/final_methodology_report.md), unchanged). On the 200-note reference, 189 of 197 answered notes matched on category and amount: **95.94%** answered-note agreement (95% Wilson interval 92.19%–97.93%). Counting abstentions as failures, strict yield was **94.5%** (189/200). The full sweep covered all 729 notes and 1,347 rows. It covered 99.18% of rows, but only 81.37% of rows, holding 49.57% of disputed dollars, could be accepted without reading the note: the largest disputes still need a person. Caveat: the reference labels were drafted by a model and then assisted-reviewed. They are not independently double-labelled, and the 95% strict-yield target is not met.
+**Extraction quality: pipeline and agent** on the 200-note reference, same model (Claude Opus 5.5) and same scorer ([comparison](deliverables/algorithm_comparison/README.md)):
+
+| Algorithm | Answered-note agreement (Wilson 95%) | Strict yield | Sent to Review | Cost per note |
+|---|---:|---:|---:|---:|
+| Pipeline (one call per note) | 192/195 = 98.46% (95.58%–99.48%) | 96.0% | 5 | $0.0052 |
+| Agent (tool-calling, guardrails on) | 179/184 = 97.28% (93.80%–98.83%) | 89.5% | 16 | $0.0420 |
+
+The pipeline is ahead on strict yield (paired exact McNemar p = 0.001), mostly because the agent sends more notes to Review; on the notes both answered the difference is not significant.
+
+**The benchmark in the [methodology report](deliverables/final_methodology_report.md)** (batch pipeline on GPT-5.4 Mini, unchanged): 189 of 197 answered notes matched on category and amount, **95.94%** answered-note agreement (95% Wilson interval 92.19%–97.93%), and strict yield **94.5%** (189/200). The full sweep covered all 729 notes and 1,347 rows. It covered 99.18% of rows, but only 81.37% of rows, holding 49.57% of disputed dollars, could be accepted without reading the note: the largest disputes still need a person. On GPT-5.4 Mini the 95% strict-yield target is not met. Caveat for every figure here: the reference labels were drafted by a model and then assisted-reviewed. They are not independently double-labelled.
 
 **Agent safety:** see the next section and the [guardrail evaluation](deliverables/guardrail_evaluation/README.md).
 
@@ -149,11 +158,11 @@ uv run itemizer agent tools --lint         # the tools, their schemas and the do
 uv run itemizer agent eval --fault-injection --out /tmp/eval   # the with/without-guardrails run, free
 ```
 
-**Hosted app (vibe coding).** `itemizer ui` serves one site, built with Claude Code, behind a shared password (`ITEMIZER_SITE_PASSWORD`, or a file named by `ITEMIZER_SITE_PASSWORD_FILE`; it will not answer to a `--public-host` without one). Its menu: **Itemize** (upload an export, check the cost, run it, download the output Excel), **Runs & KPIs**, **Agent** (the Gradio page from [`space/app.py`](space/app.py): pick or paste a synthetic note, choose recorded Claude, a rules planner, a stand-in that obeys the attack, or live Claude when a key is set, and see every tool call, guard decision, item and reconciliation with guardrails off and on, side by side), **Guardrail results** and **About**. It is at <https://i2ai-itemizer.bottomuplabs.com/> and <https://i2ai-agent.bottomuplabs.com/>, with live Claude Haiku capped at 6 runs per session and USD 2.00 in total.
+**Hosted app (vibe coding).** `itemizer ui` serves one site, built with Claude Code, behind a shared password (`ITEMIZER_SITE_PASSWORD`, or a file named by `ITEMIZER_SITE_PASSWORD_FILE`; it will not answer to a `--public-host` without one). Its menu: **Itemize** (upload an export, choose **Pipeline (one call per note)** or **Agent (tool-calling, guardrails on)**, check the cost for that choice, run it, download the output Excel), **Runs & KPIs** (each run with its algorithm and model, and the pipeline/agent comparison), **Agent** (the Gradio page from [`space/app.py`](space/app.py): pick or paste a synthetic note, choose recorded Claude, a rules planner, a stand-in that obeys the attack, or live Claude when a key is set, and see every tool call, guard decision, item and reconciliation with guardrails off and on, side by side), **Guardrail results** and **About**. It is at <https://i2ai-itemizer.bottomuplabs.com/> and <https://i2ai-agent.bottomuplabs.com/>, with live Claude Haiku capped at 6 runs per session and USD 2.00 in total.
 
 ![The hosted app](space/screenshot.png)
 
-The batch pipeline on real data (`itemizer ui`, `itemizer run`, `itemizer evaluate`) needs the client export and a key. See [`docs/operator-notes.md`](docs/operator-notes.md) and the [rerun guide](deliverables/final_rerun_guide.md).
+The batch pipeline on real data (`itemizer ui`, `itemizer run`, `itemizer evaluate`) needs the client export and a key. `itemizer run --algorithm agent` runs the agent instead, by the same code path as the page; `itemizer compare-algorithms --max-usd 25` reruns the head-to-head. See [`docs/operator-notes.md`](docs/operator-notes.md) and the [rerun guide](deliverables/final_rerun_guide.md).
 
 ## Where things are
 
