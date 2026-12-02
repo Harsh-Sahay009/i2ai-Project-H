@@ -12,19 +12,26 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from .bootstrap.data import DisputeRow, GoldItem, Note, to_money
 
 __all__ = [
-    "Basis", "ChargeItem", "DisputeRow", "GoldItem", "Note", "NoteResult", "Outcome", "OutcomeReason", "ReasonCode",
+    "AGENT_REVIEW_REASONS", "ALGORITHMS", "Algorithm", "Basis", "ChargeItem", "DisputeRow", "GoldItem", "Note", "NoteResult", "Outcome", "OutcomeReason", "ReasonCode",
     "ReviewReason", "RowResult", "RunManifest", "export_schemas", "to_money",
 ]
 
 Basis = Literal["named_in_note", "inferred_from_context", "no_description"]
 ReasonCode = Literal["none", "no_amount_stated", "amount_unclear", "charge_unclear", "conflicting_amounts",
                      "instruction_in_note"]
+# The last four end only an agent run: the Input Guard quarantined the note, the Output Guard rejected the second
+# submission, the step budget ran out, or a turn called no tool.
+AGENT_REVIEW_REASONS = ("possible_injection", "output_rejected", "step_budget", "no_terminal_call")
 ReviewReason = Literal["grammar_failed", "evidence_failed", "model_unsure", "refused", "provider_unavailable",
-                       "budget_exhausted"]
+                       "budget_exhausted", "possible_injection", "output_rejected", "step_budget", "no_terminal_call"]
 Outcome = Literal["verified", "discrepancy", "no_charge_stated", "review"]
 OutcomeReason = Literal["empty_note", "no_charge_in_note", "does_not_add_up", "repeated_invoice", "adds_up",
                         "grammar_failed", "evidence_failed", "model_unsure", "refused", "provider_unavailable",
-                        "budget_exhausted"]
+                        "budget_exhausted", "possible_injection", "output_rejected", "step_budget", "no_terminal_call"]
+
+# How a run itemized its notes: one structured call per note, or the tool-calling agent with every guard on.
+Algorithm = Literal["pipeline", "agent"]
+ALGORITHMS: tuple[str, ...] = ("pipeline", "agent")
 
 # Real codes come from the taxonomy at runtime, so the exported grammar shows where they go and names none.
 PLACEHOLDER_CODES = ["category_code_supplied_at_runtime"]
@@ -113,9 +120,12 @@ class RunManifest(BaseModel):
     code_commit: str = ""
     code_dirty: bool
     split_sha256: str | None = None  # None for an export other than the dataset file, whose notes need no split
+    algorithm: Algorithm = "pipeline"  # runs written before the choice existed are pipeline runs
 
     def canonical_json(self) -> str:
-        return json.dumps(self.model_dump(mode="json", exclude=_NOT_IN_RUN_ID), sort_keys=True, separators=(",", ":"))
+        """The pipeline leaves `algorithm` out, so every pipeline run keeps the id it had before the choice existed."""
+        left_out = _NOT_IN_RUN_ID | ({"algorithm"} if self.algorithm == "pipeline" else set())
+        return json.dumps(self.model_dump(mode="json", exclude=left_out), sort_keys=True, separators=(",", ":"))
 
     @property
     def run_id(self) -> str:
