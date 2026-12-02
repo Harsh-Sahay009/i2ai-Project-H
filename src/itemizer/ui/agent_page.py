@@ -126,8 +126,8 @@ def render_guards(result: AgentResult) -> list[list[str]]:
 
 
 def render_items(result: AgentResult) -> list[list[str]]:
-    return [[str(i.get(k, "")) for k in ("category", "amount", "line_type", "derivation", "evidence_text")] for i in result.items] \
-        or [["–", "", "", "", "no items"]]
+    return [[str(i.get(k, "")) for k in ("category", "amount", "derivation", "evidence_text")] for i in result.items] \
+        or [["–", "", "", "no items"]]
 
 
 def render_outcome(result: AgentResult) -> str:
@@ -220,7 +220,7 @@ def build(root: Path, header: str = "") -> gr.Blocks:
                 with gr.Column():
                     gr.Markdown(f"### {title}")
                     outcome = gr.Markdown()
-                    items = gr.Dataframe(headers=["category", "amount", "line_type", "derivation", "evidence (verbatim)"],
+                    items = gr.Dataframe(headers=["category", "amount", "derivation", "evidence (verbatim)"],
                                          label="Items", wrap=True, interactive=False)
                     guards = gr.Dataframe(headers=["guard", "decision", "reasons", "step"], label="Guard decisions",
                                           interactive=False)
