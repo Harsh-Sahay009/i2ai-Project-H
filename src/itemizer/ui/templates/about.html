@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}About · Freight Invoice Itemizer{% endblock %}
+{% block content %}
+<h1>About</h1>
+<p>Freight Invoice Itemizer reads a carrier's free-text dispute note and turns it into charge items, each with a category, an amount and the exact words it came from.
+It reconciles the items against the disputed amount and flags the rows a person should read. It never changes an amount to make a row add up, and an accountant decides about payment.</p>
+<h2>Team</h2>
+<p>Alejandro Tabares Arango, Harsh Sahay, Rachel Chen and Justin Jiahuei Liao, Carnegie Mellon University.</p>
+<h2>Source</h2>
+<p><a href="{{ repo_url }}">{{ repo_url }}</a></p>
+{% endblock %}

@@ -4,7 +4,7 @@
 
 Team 22, Project H · 95-891 Introduction to AI, Carnegie Mellon University, Fall 2026 · Client: PPG Industries (named with the client's permission)
 
-[Code demo](demo/demo.py) · [Hosted app](space/) (Hugging Face Space, deploy-ready; URL to add after deployment) · [Poster](deliverables/poster/poster_assembled.png) · [Guardrail evaluation](deliverables/guardrail_evaluation/README.md) · [Methodology report](deliverables/final_methodology_report.md) · [Kanban board](https://github.com/users/Harsh-Sahay009/projects/4)
+[Code demo](demo/demo.py) · [Hosted app](https://i2ai-itemizer.bottomuplabs.com/) (password-protected) · [Poster](deliverables/poster/poster_assembled.png) · [Guardrail evaluation](deliverables/guardrail_evaluation/README.md) · [Methodology report](deliverables/final_methodology_report.md) · [Kanban board](https://github.com/users/Harsh-Sahay009/projects/4)
 
 [![The poster: the problem, the six steps, the agent and its tools, the research behind the guards, and the results](deliverables/poster/poster_assembled.png)](deliverables/poster/poster_assembled.png)
 
@@ -149,7 +149,7 @@ uv run itemizer agent tools --lint         # the tools, their schemas and the do
 uv run itemizer agent eval --fault-injection --out /tmp/eval   # the with/without-guardrails run, free
 ```
 
-**Hosted app (vibe coding).** [`space/app.py`](space/app.py) is a Gradio app built with Claude Code. Pick or paste a synthetic note, and choose who plays the model: recorded Claude, a rules planner, a stand-in that obeys the attack, or live Claude when a key is set. Then watch the agent plan and act with guardrails off and on, side by side: every tool call, guard decision, item and reconciliation. Deployment steps are in [`space/DEPLOY.md`](space/DEPLOY.md).
+**Hosted app (vibe coding).** `itemizer ui` serves one site, built with Claude Code, behind a shared password (`ITEMIZER_SITE_PASSWORD`, or a file named by `ITEMIZER_SITE_PASSWORD_FILE`; it will not answer to a `--public-host` without one). Its menu: **Itemize** (upload an export, check the cost, run it, download the output Excel), **Runs & KPIs**, **Agent** (the Gradio page from [`space/app.py`](space/app.py): pick or paste a synthetic note, choose recorded Claude, a rules planner, a stand-in that obeys the attack, or live Claude when a key is set, and see every tool call, guard decision, item and reconciliation with guardrails off and on, side by side), **Guardrail results** and **About**. It is at <https://i2ai-itemizer.bottomuplabs.com/> and <https://i2ai-agent.bottomuplabs.com/>, with live Claude Haiku capped at 6 runs per session and USD 2.00 in total.
 
 ![The hosted app](space/screenshot.png)
 
@@ -159,7 +159,7 @@ The batch pipeline on real data (`itemizer ui`, `itemizer run`, `itemizer evalua
 
 | Path | What it holds |
 |---|---|
-| `src/itemizer/` | The batch pipeline (`itemize.py`, `grammar.py`, `output.py`, `kpi.py`), `bootstrap/` for D1 and D2, and `ui/` for the local page |
+| `src/itemizer/` | The batch pipeline (`itemize.py`, `grammar.py`, `output.py`, `kpi.py`), `bootstrap/` for D1 and D2, and `ui/` for the site (pages, login, menu, agent page) |
 | `src/itemizer/agent/` | The agent: `tools.py`, `guardrails.py`, `loop.py`, `models.py` (tool-use adapters and replay), `synth.py`, `evaluate.py` |
 | `demo/`, `space/` | The code demo and the hosted app |
 | `skills/` | Skills and templates for the client and the team |
@@ -176,12 +176,11 @@ The team tracked the work on a [GitHub kanban board](https://github.com/users/Ha
 
 ## What's next
 
-1. **Deploy the hosted app** to Hugging Face Spaces ([`space/DEPLOY.md`](space/DEPLOY.md)) and put its QR code on the poster.
-2. **Close the guard gap:** reject an item whose only evidence is a span the tools mark as a total, when the note lists other charges. Check it on real TRAIN notes for false positives first.
-3. **Independent labels and client acceptance:** two people label the TEST notes blind, the client reviews 50 of them, and the tool is validated on a fresh month of exports.
-4. **Move the batch pipeline onto the agent** once it matches the batch accuracy on TRAIN at an acceptable cost, and measure with the accountants how many minutes it saves per dispute.
-5. **Build the rest of the design:** the read-only MCP analyst tools, the Human Review System, the model router with a confidentiality gate, and a tested local-model fallback.
-6. **A bigger adversarial set** (more than 4 notes per attack, and paraphrased attacks), and a learned injection detector beside the rules.
+1. **Close the guard gap:** reject an item whose only evidence is a span the tools mark as a total, when the note lists other charges. Check it on real TRAIN notes for false positives first.
+2. **Independent labels and client acceptance:** two people label the TEST notes blind, the client reviews 50 of them, and the tool is validated on a fresh month of exports.
+3. **Move the batch pipeline onto the agent** once it matches the batch accuracy on TRAIN at an acceptable cost, and measure with the accountants how many minutes it saves per dispute.
+4. **Build the rest of the design:** the read-only MCP analyst tools, the Human Review System, the model router with a confidentiality gate, and a tested local-model fallback.
+5. **A bigger adversarial set** (more than 4 notes per attack, and paraphrased attacks), and a learned injection detector beside the rules.
 
 ## Authors
 

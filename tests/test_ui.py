@@ -314,7 +314,7 @@ def test_a_score_on_other_answers_is_not_shown(web):
 def test_the_status_page_is_served_with_the_caveat_first(web):
     web.post(f"/runs/{pipeline.run(web.world.tmp).run_id}/evaluate")
     text = web.get("/status").text
-    assert "Back to upload" in text and text.index("Read this first") < text.index("D1: charge category list")
+    assert 'class="site-menu"' in text and text.index("Read this first") < text.index("D1: charge category list")
 
 
 def test_no_page_shows_note_text_except_the_output_itself(web):
@@ -344,7 +344,7 @@ def test_an_origin_that_only_looks_local_is_refused(web, origin):
 
 def test_another_sites_host_is_refused(web):
     reply = web.get("/", headers={"host": "elsewhere.example"})
-    assert reply.status_code == 400 and "this machine only" in reply.text
+    assert reply.status_code == 400 and "does not answer to that name" in reply.text
 
 
 def test_localhost_is_accepted():

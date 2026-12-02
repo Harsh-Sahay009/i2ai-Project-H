@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Freight Invoice Itemizer{% endblock %}
+{% block content %}
+<h1>Freight Invoice Itemizer</h1>
+{% if message %}<p class="stop">{{ message }}</p>{% endif %}
+<form action="/login" method="post">
+  <input type="hidden" name="next" value="{{ next }}">
+  <p><label>Password<br><input type="password" name="password" autocomplete="current-password" autofocus required style="font-size: 1em; padding: 6px; width: 18em"></label></p>
+  <button class="button" type="submit">Sign in</button>
+</form>
+{% endblock %}

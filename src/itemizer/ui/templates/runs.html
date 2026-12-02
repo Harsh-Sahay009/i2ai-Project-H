@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Runs & KPIs · Freight Invoice Itemizer{% endblock %}
+{% block content %}
+<h1>Runs & KPIs</h1>
+<p>Open a run for its outcomes, coverage, accuracy and the output Excel. <a href="/status">Acceptance status</a></p>
+{% if runs %}
+<table>
+  <tr><th>Run</th><th>File</th><th>Set</th><th>Rows</th><th>Outcomes</th><th></th></tr>
+  {% for run in runs %}
+  <tr><td>{{ run.run_id }}</td><td>{{ run.file }}</td><td>{{ run.set }}</td><td>{{ run.rows }}</td>
+      <td>{% for name, count in run.outcomes.items() %}{{ name }}: {{ count }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+      <td><a href="/runs/{{ run.run_id }}">Open</a></td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No runs yet. Start one under <a href="/">Itemize</a>.</p>
+{% endif %}
+{% endblock %}

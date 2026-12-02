@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Freight Invoice Itemizer</h1>
+<h1>Itemize an export</h1>
 <p>Upload the weekly Excel export. You will see what the run would do before it starts, and then get an Excel file with one line per charge.</p>
 <form action="/uploads" method="post" enctype="multipart/form-data">
   <input type="file" name="file" accept=".xlsx" required>
   <button class="button" type="submit">Upload</button>
 </form>
-<p><small>.xlsx only, up to {{ max_mb }} MB. This page runs on this machine only.</small></p>
+<p><small>.xlsx only, up to {{ max_mb }} MB.{% if local_only %} This page runs on this machine only.{% endif %}</small></p>
 <h2>Recent runs</h2>
 {% if runs %}
 <table>

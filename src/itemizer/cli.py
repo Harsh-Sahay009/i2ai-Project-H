@@ -521,10 +521,22 @@ def compare_command(
 
 @app.command("ui")
 @_guard
-def ui_command(port: int = typer.Option(8899, help="The port on this machine.")) -> None:
-    """Start the local upload page. It has no login, so it serves this machine only."""
+def ui_command(
+    port: int = typer.Option(8899, help="The port on this machine."),
+    public_host: list[str] = typer.Option(None, "--public-host", help="Also answer to this hostname, such as a tunnel's. Repeat for several. Needs a site password."),
+) -> None:
+    """Start the site. Without --public-host it serves this machine only; with one, every page needs the shared password
+    from ITEMIZER_SITE_PASSWORD or the file ITEMIZER_SITE_PASSWORD_FILE names, and it will not start without it."""
     import socket
 
+    try:
+        from .ui.auth import PASSWORD_ENV, PASSWORD_FILE_ENV, site_password
+    except ImportError:
+        raise ContractError("the page needs the `ui` extra: uv sync --extra ui") from None
+    hosts = [name.strip().lower() for name in public_host or [] if name.strip()]
+    password = site_password()
+    if hosts and not password:
+        raise ContractError(f"--public-host needs a site password. Set {PASSWORD_ENV}, or {PASSWORD_FILE_ENV} to a file holding it.")
     try:
         with socket.create_connection(("127.0.0.1", port), timeout=0.5):
             raise ContractError(f"Something is already listening on port {port}. Choose another with --port.")
@@ -537,7 +549,11 @@ def ui_command(port: int = typer.Option(8899, help="The port on this machine."))
     except ImportError:
         raise ContractError("the page needs the `ui` extra: uv sync --extra ui") from None
     typer.echo(f"Open http://127.0.0.1:{port} in a browser on this machine. Press Control-C to stop.")
-    uvicorn.run(create_app(Path.cwd()), host="127.0.0.1", port=port, log_level="warning")
+    for name in hosts:
+        typer.echo(f"Also answering to https://{name}, behind the site password.")
+    if password and not hosts:
+        typer.echo("Every page needs the site password.")
+    uvicorn.run(create_app(Path.cwd(), hosts, password), host="127.0.0.1", port=port, log_level="warning")
 
 
 skills_app = typer.Typer(no_args_is_help=True, help="The skill folders in skills/.")
