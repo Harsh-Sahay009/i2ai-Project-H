@@ -26,6 +26,7 @@ from ..providers import (
 )
 
 _TOKEN_CAP = 4096  # one agent turn is a few tool calls; a long answer means something went wrong
+_TURN_TIMEOUT_SECONDS = 180  # a turn that hangs fails as provider_unavailable, which is not stored, so a repeat run recovers it
 
 
 @dataclass(frozen=True)
@@ -82,7 +83,8 @@ class AnthropicToolProvider:
         if client is not None:
             self._client = client
         elif spec.api_key_env:
-            self._client = anthropic.Anthropic(api_key=load_secret(spec.api_key_env, project_root or Path.cwd()))
+            self._client = anthropic.Anthropic(api_key=load_secret(spec.api_key_env, project_root or Path.cwd()),
+                                               timeout=_TURN_TIMEOUT_SECONDS)
         else:
             raise ContractError(f"model {spec.name} needs api_key_env in the registry")
 

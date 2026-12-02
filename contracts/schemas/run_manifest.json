@@ -2,6 +2,15 @@
   "additionalProperties": false,
   "description": "Everything a run's numbers depend on. `model` is the full registry entry, which names a key's variable only.",
   "properties": {
+    "algorithm": {
+      "default": "pipeline",
+      "enum": [
+        "pipeline",
+        "agent"
+      ],
+      "title": "Algorithm",
+      "type": "string"
+    },
     "code_commit": {
       "default": "",
       "title": "Code Commit",

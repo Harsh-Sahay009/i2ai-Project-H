@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Running {{ job.file_name }}</h1>
+<p>{{ algorithm_label }}</p>
 <p id="line">Starting.</p>
 <p id="message" class="stop" hidden></p>
 <p><small>The run carries on if you close this page. It will then be under Recent runs.</small></p>

@@ -16,7 +16,12 @@ from urllib.parse import urlparse
 
 import yaml
 
-from . import kpi
+from . import algorithms, kpi
+from .agent import loop as agent_loop
+from .agent.batch import PROFILE as AGENT_PROFILE
+from .agent.batch import itemize_notes_with_agent, notes_needing_a_run, per_note_usd
+from .agent.models import get_tool_provider
+from .agent.tools import load_categories as load_agent_categories
 from .bootstrap import labels as lb
 from .bootstrap import split as sp
 from .bootstrap import taxonomy as tx
@@ -183,7 +188,7 @@ def _config_sha(project: Project, left_out: set[str]) -> str:
 
 
 def _manifest(project: Project, spec: ModelSpec, export: Path, set_name: str | None, limit: int | None, system: str,
-              left_out: set[str]) -> RunManifest:
+              left_out: set[str], algorithm: str = "pipeline") -> RunManifest:
     is_dataset = sha256_file(export) == project.split["dataset_sha256"]
     code_sha, commit, dirty = _code_identity(project.root)
     return RunManifest(
@@ -200,6 +205,7 @@ def _manifest(project: Project, spec: ModelSpec, export: Path, set_name: str | N
         code_commit=commit,
         code_dirty=dirty,
         split_sha256=hashlib.sha256(json.dumps(project.split["notes"], sort_keys=True).encode("utf-8")).hexdigest() if is_dataset else None,
+        algorithm=algorithm,
     )
 
 
@@ -234,12 +240,23 @@ def _estimate_usd(spec: ModelSpec, calls: int, concurrency: int) -> Decimal:
     return (each * calls + cold_start).quantize(Decimal("0.01"))
 
 
-def inspect_export(root: Path, path: Path, model_name: str | None = None) -> dict:
+def _estimate_agent_usd(root: Path, spec: ModelSpec, runs: int) -> Decimal:
+    """Each agent run costs what the comparison measured per note, priced at this model's rates."""
+    tokens, _ = algorithms.agent_tokens_per_note(root)
+    return (per_note_usd(spec, tokens) * runs).quantize(Decimal("0.01"))
+
+
+def agent_system_prompt() -> str:
+    return agent_loop.build_system_prompt(AGENT_PROFILE)
+
+
+def inspect_export(root: Path, path: Path, model_name: str | None = None, algorithm: str = "pipeline") -> dict:
     """What a run on this file would do, by the same rules as `run`, before anything is paid for. Counts and plain messages only."""
+    algorithm = algorithms.check(algorithm)
     project = load_project(root)
     spec = choose_model(root, model_name)
     limit = project.settings.get("budget", {}).get("max_usd_per_run", "0")
-    report: dict = {"model": spec.name, "rows": 0, "notes": 0, "new_calls": 0, "estimated_usd": "0.00", "budget_usd": str(limit), "full_kpis": False, "stops": []}
+    report: dict = {"model": spec.name, "algorithm": algorithm, "rows": 0, "notes": 0, "new_calls": 0, "estimated_usd": "0.00", "budget_usd": str(limit), "full_kpis": False, "stops": []}
     is_dataset = sha256_file(path) == project.split["dataset_sha256"]
     try:
         rows, notes = (project.rows, project.notes) if is_dataset else _read_export(project, path)
@@ -261,8 +278,13 @@ def inspect_export(root: Path, path: Path, model_name: str | None = None) -> dic
     codes = {c["code"] for c in categories}
     system = build_system_prompt(categories, load_fewshots(root / FEWSHOTS, project.notes, project.split, codes), root / PROMPT)
     sent = {fp: note for fp, note in notes.items() if fp not in left_out}
-    report["new_calls"] = notes_needing_a_call(sent, spec, codes, system, project.data_root / "cache" / "llm")
-    estimate = _estimate_usd(spec, report["new_calls"], project.settings.get("runtime", {}).get("concurrency", 8))
+    if algorithm == "agent":
+        report["new_calls"] = notes_needing_a_run(sent, spec, load_agent_categories(root / CATEGORIES), project.data_root / "cache",
+                                                  Policy.from_settings(project.settings).abs_tolerance_usd)
+        estimate = _estimate_agent_usd(root, spec, report["new_calls"])
+    else:
+        report["new_calls"] = notes_needing_a_call(sent, spec, codes, system, project.data_root / "cache" / "llm")
+        estimate = _estimate_usd(spec, report["new_calls"], project.settings.get("runtime", {}).get("concurrency", 8))
     report["estimated_usd"] = str(estimate)
     if estimate > Decimal(str(limit)):
         report["stops"].append(f"The estimated cost of ${estimate} is over the ${limit} limit in budget.max_usd_per_run.")
@@ -275,8 +297,13 @@ def _read_export(project: Project, path: Path) -> tuple[list[DisputeRow], dict[s
 
 
 def run(root: Path, model_name: str | None = None, set_name: str | None = None, limit: int | None = None,
-        export: Path | None = None, progress: Callable[[int, int, Decimal], None] | None = None) -> RunOutcome:
-    """Itemize an export. Every file goes under the run's folder, named by a hash of everything the run depends on."""
+        export: Path | None = None, progress: Callable[[int, int, Decimal], None] | None = None,
+        algorithm: str = "pipeline") -> RunOutcome:
+    """Itemize an export. Every file goes under the run's folder, named by a hash of everything the run depends on.
+
+    `algorithm` chooses how each note is read: `pipeline` (one structured call per note) or `agent` (the tool-calling
+    agent with every guard on). Rows, outcomes, the workbook and the KPIs come from the same code either way."""
+    algorithm = algorithms.check(algorithm)
     project = load_project(root)
     spec = choose_model(root, model_name)
     path = Path(export) if export else project.dataset
@@ -293,22 +320,29 @@ def run(root: Path, model_name: str | None = None, set_name: str | None = None, 
     fewshots = load_fewshots(root / FEWSHOTS, project.notes, project.split, codes)
     system = build_system_prompt(categories, fewshots, root / PROMPT)
     left_out = _left_out_of_send(project, spec, notes, is_dataset)
-    kept_back = sorted(shot.note.note_id for shot in fewshots if shot.note.fingerprint in left_out)
+    kept_back = sorted(shot.note.note_id for shot in fewshots if shot.note.fingerprint in left_out) if algorithm == "pipeline" else []
+    if algorithm == "agent":  # the agent's prompt holds no worked examples, so no note goes out with every call
+        system = agent_system_prompt()
     if kept_back:  # the prompt goes out with every call, so these would be sent whatever happens to the notes themselves
         raise ContractError(f"worked examples {', '.join(kept_back)} are notes the scan decision keeps back. Nothing was sent. "
                             "Choose other examples, or use a local model")
-    manifest = _manifest(project, spec, path, set_name, limit, system, left_out)
+    manifest = _manifest(project, spec, path, set_name, limit, system, left_out, algorithm)
     folder = project.data_root / "runs" / manifest.run_id
     folder.mkdir(parents=True, exist_ok=True)
     _write_json(folder / "manifest.json", {"run_id": manifest.run_id, **manifest.model_dump(mode="json")})
 
-    provider = get_provider(spec, project_root=root)
     budget = _budget(project.settings)
     policy = Policy.from_settings(project.settings)  # here, so a settings slip stops the run before any call is paid for
+    concurrency = project.settings.get("runtime", {}).get("concurrency", 8)
+    sent = {fp: n for fp, n in notes.items() if fp not in left_out}
     started = time.monotonic()
-    note_results = itemize_notes({fp: n for fp, n in notes.items() if fp not in left_out}, provider, codes, system,
-                                 project.data_root / "cache" / "llm", budget,
-                                 project.settings.get("runtime", {}).get("concurrency", 8), folder / "telemetry.jsonl", progress)
+    if algorithm == "agent":
+        note_results = itemize_notes_with_agent(sent, get_tool_provider(spec, project_root=root), load_agent_categories(root / CATEGORIES),
+                                                project.data_root / "cache", budget, concurrency, folder / "telemetry.jsonl",
+                                                folder / "agent_traces.jsonl", progress, policy.abs_tolerance_usd)
+    else:
+        note_results = itemize_notes(sent, get_provider(spec, project_root=root), codes, system, project.data_root / "cache" / "llm",
+                                     budget, concurrency, folder / "telemetry.jsonl", progress)
     for fp in sorted(set(notes) & left_out):
         note_results[fp] = NoteResult(fingerprint=fp, note_id=notes[fp].note_id, status="review", review_reason="refused",
                                       violations=["not_sent_after_scan"], model=spec.name)
@@ -323,6 +357,7 @@ def run(root: Path, model_name: str | None = None, set_name: str | None = None, 
     # Only what a rerun repeats goes in the workbook: a cost or a clock would change its hash.
     write_workbook(workbook, row_results, note_results, categories, {
         "run_id": manifest.run_id,
+        "algorithm": algorithms.LABELS[algorithm],
         "model": spec.name,
         "set": manifest.set_name,
         "limit": limit if limit is not None else "none",
@@ -350,7 +385,7 @@ def run(root: Path, model_name: str | None = None, set_name: str | None = None, 
         measured_usd=sum((Decimal(line["measured_cost_usd"]) for line in telemetry), Decimal(0)),
         minutes=minutes, cached_notes=sum(r.cached for r in note_results.values()), coverage=measured_coverage,
         manifest=manifest, note_results=note_results, row_results=row_results)
-    project.ws.log("run", [path], [workbook], run_id=manifest.run_id, model=spec.name, set=manifest.set_name)
+    project.ws.log("run", [path], [workbook], run_id=manifest.run_id, model=spec.name, set=manifest.set_name, algorithm=algorithm)
     return outcome
 
 
@@ -405,7 +440,7 @@ def out_of_date(project: Project, manifest: RunManifest) -> list[str]:
     if not changed:  # the prompt is built from the two files above, and building it from a changed list could fail
         categories = project.categories()
         fewshots = load_fewshots(root / FEWSHOTS, project.notes, project.split, {c["code"] for c in categories})
-        system = build_system_prompt(categories, fewshots, root / PROMPT)
+        system = agent_system_prompt() if manifest.algorithm == "agent" else build_system_prompt(categories, fewshots, root / PROMPT)
         if hashlib.sha256(system.encode("utf-8")).hexdigest() != manifest.prompt_sha256:
             changed.append("the prompt")
     spec = ModelSpec.model_validate(manifest.model)

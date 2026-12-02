@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
-from .. import acceptance, kpi, pipeline
+from .. import acceptance, algorithms, kpi, pipeline
 from ..bootstrap.data import ContractError, load_config
 from . import auth, guardrails, menu
 from .jobs import JobBusy, JobRunner
@@ -128,15 +128,18 @@ def create_app(root: Path, public_hosts: Sequence[str] = (), password: str | Non
             except (OSError, ValueError):
                 continue
             lines.append({"run_id": folder.name, "file": known.get(manifest.get("dataset_sha256"), "the dataset file"), "set": manifest.get("set_name"),
+                          "algorithm": algorithms.SHORT.get(manifest.get("algorithm", "pipeline"), "?"),
+                          "model": (manifest.get("model") or {}).get("name", "?"),
                           "rows": len(rows), "outcomes": dict(sorted(collections.Counter(row["outcome"] for row in rows).items()))})
         return lines
 
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request):
-        return page(request, "home.html", runs=recent_runs(), max_mb=MAX_UPLOAD_BYTES // (1024 * 1024))
+        return page(request, "home.html", runs=recent_runs(), max_mb=MAX_UPLOAD_BYTES // (1024 * 1024), choices=algorithms.LABELS)
 
     @app.post("/uploads")
-    async def upload(file: UploadFile | None = None):
+    async def upload(file: UploadFile | None = None, algorithm: str = Form("pipeline")):
+        algorithm = algorithms.check(algorithm)
         if file is None or not file.filename:
             raise ContractError("Choose a file first.")
         if not file.filename.lower().endswith(".xlsx"):
@@ -160,20 +163,23 @@ def create_app(root: Path, public_hosts: Sequence[str] = (), password: str | Non
         known = names()
         known[sha256] = file.filename
         (uploads / "index.json").write_text(json.dumps(known, sort_keys=True), encoding="utf-8")
-        return RedirectResponse(f"/uploads/{sha256}", status_code=303)
+        return RedirectResponse(f"/uploads/{sha256}" + ("" if algorithm == "pipeline" else f"?algorithm={algorithm}"), status_code=303)
 
     @app.get("/uploads/{sha256}", response_class=HTMLResponse)
-    def precheck(request: Request, sha256: str):
+    def precheck(request: Request, sha256: str, algorithm: str = "pipeline"):
         path = upload_path(sha256)
-        return page(request, "precheck.html", sha256=sha256, file_name=names().get(sha256, "this file"), report=pipeline.inspect_export(root, path))
+        algorithm = algorithms.check(algorithm)
+        return page(request, "precheck.html", sha256=sha256, file_name=names().get(sha256, "this file"),
+                    report=pipeline.inspect_export(root, path, algorithm=algorithm), algorithm=algorithm, choices=algorithms.LABELS)
 
     @app.post("/uploads/{sha256}/run")
-    def start_run(sha256: str):
+    def start_run(sha256: str, algorithm: str = Form("pipeline")):
         path = upload_path(sha256)
-        report = pipeline.inspect_export(root, path)  # a disabled button is not a check
+        algorithm = algorithms.check(algorithm)
+        report = pipeline.inspect_export(root, path, algorithm=algorithm)  # a disabled button is not a check
         if report["stops"]:
             raise ContractError(report["stops"][0])
-        job = runner.start(path, names().get(sha256, "this file"))
+        job = runner.start(path, names().get(sha256, "this file"), algorithm)
         return RedirectResponse(f"/jobs/{job.id}", status_code=303)
 
     def job_of(job_id: str):
@@ -185,7 +191,7 @@ def create_app(root: Path, public_hosts: Sequence[str] = (), password: str | Non
     @app.get("/jobs/{job_id}", response_class=HTMLResponse)
     def job_page(request: Request, job_id: str):
         job = job_of(job_id)
-        return page(request, "job.html", job=job)
+        return page(request, "job.html", job=job, algorithm_label=algorithms.LABELS[job.algorithm])
 
     @app.get("/jobs/{job_id}/status")
     def job_status(job_id: str):
@@ -203,7 +209,7 @@ def create_app(root: Path, public_hosts: Sequence[str] = (), password: str | Non
             stored = json.loads(path.read_text(encoding="utf-8"))
             if stored["results_sha256"] == kpi.results_digest(notes):  # a score on other answers is not this run's
                 snapshot = stored
-        return page(request, "run.html", run_id=run_id, model=manifest.model.get("name"), rows=len(rows), outcomes=outcomes, reasons=reasons,
+        return page(request, "run.html", run_id=run_id, model=manifest.model.get("name"), algorithm_label=algorithms.LABELS[manifest.algorithm], rows=len(rows), outcomes=outcomes, reasons=reasons,
                     coverage=kpi.coverage(rows), whole_dataset=whole_dataset, snapshot=snapshot, file=names().get(manifest.dataset_sha256, "the dataset file"))
 
     @app.post("/runs/{run_id}/evaluate")
@@ -218,7 +224,7 @@ def create_app(root: Path, public_hosts: Sequence[str] = (), password: str | Non
 
     @app.get("/runs", response_class=HTMLResponse)
     def runs_page(request: Request):
-        return page(request, "runs.html", runs=recent_runs(None))
+        return page(request, "runs.html", runs=recent_runs(None), comparison=algorithms.comparison_table(root), repo_url=REPO_URL)
 
     @app.get("/status", response_class=HTMLResponse)
     def status_page(request: Request):

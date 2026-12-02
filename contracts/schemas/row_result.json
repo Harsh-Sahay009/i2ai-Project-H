@@ -123,7 +123,11 @@
         "model_unsure",
         "refused",
         "provider_unavailable",
-        "budget_exhausted"
+        "budget_exhausted",
+        "possible_injection",
+        "output_rejected",
+        "step_budget",
+        "no_terminal_call"
       ],
       "title": "Outcome Reason",
       "type": "string"

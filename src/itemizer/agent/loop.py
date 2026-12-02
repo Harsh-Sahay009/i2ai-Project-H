@@ -52,8 +52,11 @@ class AgentResult:
     tool_calls: int = 0
     invalid_calls: int = 0
     resubmits: int = 0
-    input_tokens: int = 0
+    input_tokens: int = 0                  # every input token, cached or not
     output_tokens: int = 0
+    cache_read_tokens: int = 0             # the part of input_tokens read from the prompt cache
+    cache_write_tokens: int = 0            # the part of input_tokens written to it
+    latency_ms: int = 0                    # the model turns' time, added up
     cost_usd: Decimal = Decimal(0)
     model_text_sent: str = ""              # the note text as the model saw it, for the PII-egress measure
 
@@ -157,6 +160,9 @@ def run_agent(note: AgentInput, provider: ToolUseProvider, categories: list[dict
         result.cost_usd += cost
         result.input_tokens += turn.input_tokens + turn.cache_read_tokens + turn.cache_write_tokens
         result.output_tokens += turn.output_tokens
+        result.cache_read_tokens += turn.cache_read_tokens
+        result.cache_write_tokens += turn.cache_write_tokens
+        result.latency_ms += turn.latency_ms
         if budget is not None:
             budget.charge(cost)
         trace.append({"step": step, "kind": "model", "text": turn.text,
