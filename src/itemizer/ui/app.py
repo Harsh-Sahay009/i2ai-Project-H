@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
-from .. import acceptance, algorithms, kpi, pipeline
+from .. import acceptance, algorithms, kpi, pipeline, public_root
 from ..bootstrap.data import ContractError, load_config
 from . import auth, guardrails, menu
 from .jobs import JobBusy, JobRunner
@@ -65,6 +65,16 @@ def create_app(root: Path, public_hosts: Sequence[str] = (), password: str | Non
     def names() -> dict[str, str]:
         path = uploads / "index.json"
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+    def remember(sha256: str, file_name: str) -> None:
+        known = names()
+        known[sha256] = file_name
+        (uploads / "index.json").write_text(json.dumps(known, sort_keys=True), encoding="utf-8")
+
+    def sample_export() -> Path:
+        """The synthetic sample export: the public folder's own copy, or one written under the data root from the committed JSON."""
+        own = root / public_root.SAMPLE_XLSX
+        return own if own.is_file() else public_root.write_sample_workbook(data_root / "samples" / "sample_export.xlsx")
 
     def upload_path(sha256: str) -> Path:
         if not _SHA256.fullmatch(sha256):
@@ -160,10 +170,24 @@ def create_app(root: Path, public_hosts: Sequence[str] = (), password: str | Non
             os.replace(temp, uploads / f"{sha256}.xlsx")  # named by its content, so a file name never reaches a path
         finally:
             Path(temp).unlink(missing_ok=True)
-        known = names()
-        known[sha256] = file.filename
-        (uploads / "index.json").write_text(json.dumps(known, sort_keys=True), encoding="utf-8")
+        remember(sha256, file.filename)
         return RedirectResponse(f"/uploads/{sha256}" + ("" if algorithm == "pipeline" else f"?algorithm={algorithm}"), status_code=303)
+
+    @app.post("/uploads/sample")
+    def use_sample(algorithm: str = Form("pipeline")):
+        """The synthetic sample export, stored as if it had been uploaded, so a visitor without an export can run it."""
+        algorithm = algorithms.check(algorithm)
+        data = sample_export().read_bytes()
+        sha256 = hashlib.sha256(data).hexdigest()
+        uploads.mkdir(parents=True, exist_ok=True)
+        if not (uploads / f"{sha256}.xlsx").is_file():
+            (uploads / f"{sha256}.xlsx").write_bytes(data)
+        remember(sha256, public_root.SAMPLE_NAME)
+        return RedirectResponse(f"/uploads/{sha256}" + ("" if algorithm == "pipeline" else f"?algorithm={algorithm}"), status_code=303)
+
+    @app.get("/sample_export.xlsx")
+    def download_sample():
+        return FileResponse(sample_export(), media_type=_XLSX, filename="sample_export.xlsx")
 
     @app.get("/uploads/{sha256}", response_class=HTMLResponse)
     def precheck(request: Request, sha256: str, algorithm: str = "pipeline"):

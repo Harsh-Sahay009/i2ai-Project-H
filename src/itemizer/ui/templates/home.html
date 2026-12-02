@@ -8,8 +8,10 @@
   </fieldset>
   <input type="file" name="file" accept=".xlsx" required>
   <button class="button" type="submit">Upload</button>
+  <button class="button" type="submit" formaction="/uploads/sample" formnovalidate>Use the sample export</button>
 </form>
-<p><small>.xlsx only, up to {{ max_mb }} MB.{% if local_only %} This page runs on this machine only.{% endif %}</small></p>
+<p><small>.xlsx only, up to {{ max_mb }} MB.{% if local_only %} This page runs on this machine only.{% endif %}
+  The <a href="/sample_export.xlsx">sample export</a> holds synthetic notes only, no client data.</small></p>
 <h2>Recent runs</h2>
 {% if runs %}
 <table>

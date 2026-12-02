@@ -562,9 +562,11 @@ def compare_algorithms_command(
 def ui_command(
     port: int = typer.Option(8899, help="The port on this machine."),
     public_host: list[str] = typer.Option(None, "--public-host", help="Also answer to this hostname, such as a tunnel's. Repeat for several. Needs a site password."),
+    root: Path = typer.Option(None, "--root", help="Serve this project folder instead of the current one, such as one `itemizer public-root` wrote."),
 ) -> None:
     """Start the site. Without --public-host it serves this machine only; with one, every page needs the shared password
-    from ITEMIZER_SITE_PASSWORD or the file ITEMIZER_SITE_PASSWORD_FILE names, and it will not start without it."""
+    from ITEMIZER_SITE_PASSWORD or the file ITEMIZER_SITE_PASSWORD_FILE names, and it will not start without it.
+    Runs, uploads and downloads come from the project folder's data root, so `--root` on a synthetic folder shows synthetic runs only."""
     import socket
 
     try:
@@ -586,12 +588,28 @@ def ui_command(
         from .ui.app import create_app
     except ImportError:
         raise ContractError("the page needs the `ui` extra: uv sync --extra ui") from None
+    project = (root or Path.cwd()).resolve()
+    if not (project / "config" / "bootstrap.yaml").is_file():
+        raise ContractError(f"{project} is not a project folder: it has no config/bootstrap.yaml")
     typer.echo(f"Open http://127.0.0.1:{port} in a browser on this machine. Press Control-C to stop.")
+    if root:
+        typer.echo(f"Serving the project folder {project}.")
     for name in hosts:
         typer.echo(f"Also answering to https://{name}, behind the site password.")
     if password and not hosts:
         typer.echo("Every page needs the site password.")
-    uvicorn.run(create_app(Path.cwd(), hosts, password), host="127.0.0.1", port=port, log_level="warning")
+    uvicorn.run(create_app(project, hosts, password), host="127.0.0.1", port=port, log_level="warning")
+
+
+@app.command("public-root")
+@_guard
+def public_root_command(folder: Path = typer.Argument(..., help="The folder to write, outside this checkout's data.")) -> None:
+    """Write a project folder that holds only synthetic data, for a site handed to visitors: settings, a synthetic dataset
+    with its split and scan, the category list and worked examples, and the sample export. Runs already in it are kept.
+    Serve it with `itemizer ui --root FOLDER`."""
+    from .public_root import build
+
+    _show(build(folder, Path.cwd()))
 
 
 skills_app = typer.Typer(no_args_is_help=True, help="The skill folders in skills/.")
