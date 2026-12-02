@@ -97,6 +97,7 @@ def test_the_site_on_the_public_folder_runs_the_sample_and_lists_only_its_runs(f
     target, _ = folder
     monkeypatch.setattr(pipeline, "get_provider", lambda spec, client=None, project_root=None: GoldModel(spec))
     client = TestClient(ui_app.create_app(target, agent=False), base_url=ORIGIN, headers={"origin": ORIGIN})
+    assert "Every note on this site is synthetic" in client.get("/about").text
     home = client.get("/")
     assert "Use the sample export" in home.text and "No runs yet" in home.text
     assert client.get("/sample_export.xlsx").content == (target / public_root.SAMPLE_XLSX).read_bytes()

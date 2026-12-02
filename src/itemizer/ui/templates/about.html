@@ -4,8 +4,20 @@
 <h1>About</h1>
 <p>Freight Invoice Itemizer reads a carrier's free-text dispute note and turns it into charge items, each with a category, an amount and the exact words it came from.
 It reconciles the items against the disputed amount and flags the rows a person should read. It never changes an amount to make a row add up, and an accountant decides about payment.</p>
+{% if synthetic_only %}<p>Every note on this site is synthetic. No client data is shown or stored here.</p>{% endif %}
 <h2>Team</h2>
-<p>Alejandro Tabares Arango, Harsh Sahay, Rachel Chen and Justin Jiahuei Liao, Carnegie Mellon University.</p>
+<p>Team 22, Project H · 95-891 Introduction to AI, Carnegie Mellon University, Fall 2026.</p>
+<ul>
+  <li><a href="https://github.com/puedesleerlo">Alejandro Tabares Arango</a>: AI/ML engineer and CMU master's student working on probabilistic modelling, agent evaluation and decision systems.</li>
+  <li><a href="https://github.com/Harsh-Sahay009">Harsh Sahay</a>: Master's student in AI Systems Management at Carnegie Mellon, building end-to-end AI and cloud systems.</li>
+  <li><a href="https://github.com/rachelchen1209">Rachel Chen</a>: Master of Information Systems Management student at Carnegie Mellon (graduating December 2026), working in data and supply chain analytics.</li>
+  <li><a href="https://github.com/jliao-andrew">Justin Jiahuei Liao</a>: SVP of global HPC infrastructure and master's candidate in AI Systems Management (2027) at Carnegie Mellon's Heinz College, bridging platform engineering and responsible AI strategy.</li>
+</ul>
+<h2>Credits</h2>
+<p>Research: indirect prompt injection (Greshake et al., 2023, ACM AISec '23) and the with/without-attack evaluation of AgentDojo (Debenedetti et al., 2024, NeurIPS 37); the agent loop follows ReAct (Yao et al., 2023, ICLR).
+Statistics: Wilson score intervals (Wilson, 1927) and the exact McNemar test (McNemar, 1947).</p>
+<p>Built with Claude models through the Anthropic API and Python SDK, Gradio, FastAPI and openpyxl, and written with Claude Code under the team's review. No third-party code was copied.
+The full reference list is in the <a href="{{ repo_url }}#references">README</a>.</p>
 <h2>Source</h2>
 <p><a href="{{ repo_url }}">{{ repo_url }}</a></p>
 {% endblock %}

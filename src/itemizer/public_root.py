@@ -49,6 +49,12 @@ REPEATS = {"synth_clean_00": 2, "adv_arithmetic_trap_00": 1}  # extra rows: the 
 CARRIERS = ("SYNTHETIC CARRIER A", "SYNTHETIC CARRIER B", "SYNTHETIC CARRIER C")
 
 
+def is_synthetic(root: Path) -> bool:
+    """True for a folder `itemizer public-root` wrote."""
+    settings = Path(root) / "config" / "bootstrap.yaml"
+    return settings.is_file() and MARKER in settings.read_text(encoding="utf-8")
+
+
 def _row(number: int, text: str, disputed: Decimal, carrier: str, repeated: bool) -> dict:
     estimated = Decimal("1000.00") + number * 25
     billed = estimated + disputed
@@ -183,7 +189,7 @@ def build(target: Path, source: Path = SOURCE_ROOT, seed: int = DATASET_SEED) ->
     if target == Path(source).resolve():
         raise ContractError("the public folder must be another folder than the source checkout")
     settings_path = target / "config" / "bootstrap.yaml"
-    if settings_path.exists() and MARKER not in settings_path.read_text(encoding="utf-8"):
+    if settings_path.exists() and not is_synthetic(target):
         raise ContractError(f"{target} already holds a project that is not synthetic. Choose an empty folder.")
     for name in ("config/models.yaml", "config/run.yaml", "prompts/itemize_v1.md"):
         (target / name).parent.mkdir(parents=True, exist_ok=True)

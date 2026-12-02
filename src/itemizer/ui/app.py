@@ -263,7 +263,7 @@ def create_app(root: Path, public_hosts: Sequence[str] = (), password: str | Non
 
     @app.get("/about", response_class=HTMLResponse)
     def about_page(request: Request):
-        return page(request, "about.html", repo_url=REPO_URL)
+        return page(request, "about.html", repo_url=REPO_URL, synthetic_only=public_root.is_synthetic(root))
 
     if agent:
         _mount_agent(app, root, menu.menu_html("agent", logout=token is not None))
