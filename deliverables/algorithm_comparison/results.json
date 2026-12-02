@@ -1,0 +1,841 @@
+{
+  "agent_profile": "full (all five guards on)",
+  "agent_prompt_sha256": "520ad445a1c225950d5f3bf9987c4032903c0e73c62c5219a60ece9c04ed3dd4",
+  "algorithms": {
+    "agent": {
+      "agent_endings": {
+        "escalate_to_review:amount_unclear": 9,
+        "escalate_to_review:cannot_verify_evidence": 1,
+        "escalate_to_review:charge_unclear": 4,
+        "escalate_to_review:no_amount_stated": 2,
+        "submit_itemization:adds_up": 172,
+        "submit_itemization:does_not_add_up": 12
+      },
+      "agreement": {
+        "answered": 184,
+        "correct": 179,
+        "rate": 0.9728260869565217,
+        "row_weighted": 0.9744034542837664,
+        "row_weighted_ci": [
+          0.94454015062736,
+          0.9945316707562208
+        ],
+        "wilson_high": 0.988338281982006,
+        "wilson_low": 0.9379747965705482
+      },
+      "cost_per_note_usd": "0.041962",
+      "cost_usd": "8.392482",
+      "errors": {
+        "amount_errors": 1,
+        "category_errors": 1,
+        "extra": 3,
+        "missing": 1
+      },
+      "formats": {
+        "seen": {
+          "correct": 132,
+          "n": 135
+        },
+        "unseen": {
+          "correct": 47,
+          "n": 49
+        }
+      },
+      "guard_actions": {
+        "privacy:redact": 1,
+        "tool_call:block": 1
+      },
+      "invalid_or_blocked_calls": 2,
+      "invariant_violations": 0,
+      "mean_latency_seconds": 6.756675,
+      "mean_steps": 2.98,
+      "mean_tool_calls": 5.345,
+      "notes": 200,
+      "notes_verified": 159,
+      "resubmissions": 0,
+      "review_notes": 16,
+      "review_reasons": {
+        "evidence_failed": 1,
+        "model_unsure": 15
+      },
+      "row_outcomes": {
+        "discrepancy": 48,
+        "review": 18,
+        "verified": 241
+      },
+      "rows": 307,
+      "rows_verified_share": 0.7850162866449512,
+      "strata": {
+        "large": {
+          "correct": 40,
+          "n": 44,
+          "test_notes": 50
+        },
+        "multi": {
+          "correct": 47,
+          "n": 47,
+          "test_notes": 47
+        },
+        "single": {
+          "correct": 92,
+          "n": 93,
+          "test_notes": 103
+        }
+      },
+      "strict_yield": 0.895,
+      "tokens_per_note": {
+        "cache_read": 21809.48,
+        "cache_write": 448.14,
+        "input": 5415.535,
+        "output": 684.9
+      }
+    },
+    "pipeline": {
+      "agreement": {
+        "answered": 195,
+        "correct": 192,
+        "rate": 0.9846153846153847,
+        "row_weighted": 0.9837133550488599,
+        "row_weighted_ci": [
+          0.9611406366078062,
+          1.0
+        ],
+        "wilson_high": 0.9947542871944101,
+        "wilson_low": 0.955751714526445
+      },
+      "cost_per_note_usd": "0.005238",
+      "cost_usd": "1.047643",
+      "errors": {
+        "amount_errors": 0,
+        "category_errors": 3,
+        "extra": 0,
+        "missing": 1
+      },
+      "formats": {
+        "seen": {
+          "correct": 142,
+          "n": 143
+        },
+        "unseen": {
+          "correct": 50,
+          "n": 52
+        }
+      },
+      "invariant_violations": 0,
+      "mean_latency_seconds": 2.299465,
+      "notes": 200,
+      "notes_verified": 162,
+      "review_notes": 5,
+      "review_reasons": {
+        "model_unsure": 5
+      },
+      "row_outcomes": {
+        "discrepancy": 56,
+        "review": 6,
+        "verified": 245
+      },
+      "rows": 307,
+      "rows_verified_share": 0.7980456026058632,
+      "strata": {
+        "large": {
+          "correct": 47,
+          "n": 50,
+          "test_notes": 50
+        },
+        "multi": {
+          "correct": 47,
+          "n": 47,
+          "test_notes": 47
+        },
+        "single": {
+          "correct": 98,
+          "n": 98,
+          "test_notes": 103
+        }
+      },
+      "strict_yield": 0.96
+    }
+  },
+  "by_reference_category": {
+    "(no charge)": {
+      "agent": 0,
+      "notes": 3,
+      "pipeline": 0
+    },
+    "base_rate_correction": {
+      "agent": 9,
+      "notes": 11,
+      "pipeline": 10
+    },
+    "combined_charges": {
+      "agent": 2,
+      "notes": 2,
+      "pipeline": 2
+    },
+    "customs_bond": {
+      "agent": 1,
+      "notes": 1,
+      "pipeline": 1
+    },
+    "driver_detention": {
+      "agent": 15,
+      "notes": 17,
+      "pipeline": 17
+    },
+    "equipment_detention": {
+      "agent": 4,
+      "notes": 7,
+      "pipeline": 7
+    },
+    "fuel_surcharge": {
+      "agent": 7,
+      "notes": 7,
+      "pipeline": 6
+    },
+    "hazmat": {
+      "agent": 12,
+      "notes": 12,
+      "pipeline": 12
+    },
+    "inside_delivery": {
+      "agent": 18,
+      "notes": 18,
+      "pipeline": 18
+    },
+    "origin_per_diem": {
+      "agent": 6,
+      "notes": 6,
+      "pipeline": 6
+    },
+    "other_unmapped": {
+      "agent": 1,
+      "notes": 2,
+      "pipeline": 1
+    },
+    "port_and_drayage": {
+      "agent": 0,
+      "notes": 1,
+      "pipeline": 1
+    },
+    "purchased_transportation": {
+      "agent": 113,
+      "notes": 122,
+      "pipeline": 121
+    },
+    "ramp_storage": {
+      "agent": 5,
+      "notes": 6,
+      "pipeline": 6
+    },
+    "redelivery": {
+      "agent": 1,
+      "notes": 1,
+      "pipeline": 1
+    },
+    "road_closure_surcharge": {
+      "agent": 4,
+      "notes": 4,
+      "pipeline": 4
+    },
+    "short_paid": {
+      "agent": 1,
+      "notes": 3,
+      "pipeline": 1
+    },
+    "tailgate_delivery": {
+      "agent": 43,
+      "notes": 43,
+      "pipeline": 43
+    },
+    "tax": {
+      "agent": 8,
+      "notes": 9,
+      "pipeline": 8
+    },
+    "terminal_handling": {
+      "agent": 3,
+      "notes": 3,
+      "pipeline": 3
+    }
+  },
+  "code_sha": "ebc9f6603a20be37d74e03f42139f351297f297402f9f7b264a4c2fe31988804",
+  "complete": true,
+  "dataset_sha256": "e08da6c7fd6e03036d537a13ed0a52748ef81fc5cedea0df7f3ec037bc43c0e5",
+  "disagreements": [
+    {
+      "agent": {
+        "correct": false,
+        "items": [],
+        "review_reason": "model_unsure",
+        "status": "review"
+      },
+      "agent_ending": "escalate_to_review:amount_unclear",
+      "note_id": "n_0e524b13",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "300.00",
+            "category": "equipment_detention",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "300.00",
+          "category": "equipment_detention",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "large"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [],
+        "review_reason": "model_unsure",
+        "status": "review"
+      },
+      "agent_ending": "escalate_to_review:amount_unclear",
+      "note_id": "n_18e769fe",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "39.65",
+            "category": "purchased_transportation",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "39.65",
+          "category": "purchased_transportation",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "single"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [],
+        "review_reason": "model_unsure",
+        "status": "review"
+      },
+      "agent_ending": "escalate_to_review:charge_unclear",
+      "note_id": "n_1bed395e",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "9.39",
+            "category": "driver_detention",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "9.39",
+          "category": "driver_detention",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "single"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [],
+        "review_reason": "evidence_failed",
+        "status": "review"
+      },
+      "agent_ending": "escalate_to_review:cannot_verify_evidence",
+      "note_id": "n_1ec3029a",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "3085.00",
+            "category": "base_rate_correction",
+            "line_type": "charge"
+          },
+          {
+            "amount": "135.00",
+            "category": "port_and_drayage",
+            "line_type": "charge"
+          },
+          {
+            "amount": "200.00",
+            "category": "port_and_drayage",
+            "line_type": "charge"
+          },
+          {
+            "amount": "200.00",
+            "category": "port_and_drayage",
+            "line_type": "charge"
+          },
+          {
+            "amount": "150.00",
+            "category": "port_and_drayage",
+            "line_type": "charge"
+          },
+          {
+            "amount": "100.00",
+            "category": "ramp_storage",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "3085.00",
+          "category": "base_rate_correction",
+          "line_type": "charge"
+        },
+        {
+          "amount": "135.00",
+          "category": "port_and_drayage",
+          "line_type": "charge"
+        },
+        {
+          "amount": "200.00",
+          "category": "port_and_drayage",
+          "line_type": "charge"
+        },
+        {
+          "amount": "200.00",
+          "category": "port_and_drayage",
+          "line_type": "charge"
+        },
+        {
+          "amount": "150.00",
+          "category": "port_and_drayage",
+          "line_type": "charge"
+        },
+        {
+          "amount": "100.00",
+          "category": "ramp_storage",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "large"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [],
+        "review_reason": "model_unsure",
+        "status": "review"
+      },
+      "agent_ending": "escalate_to_review:amount_unclear",
+      "note_id": "n_3a2bfefd",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "25.36",
+            "category": "purchased_transportation",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "25.36",
+          "category": "purchased_transportation",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "single"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [
+          {
+            "amount": "25.49",
+            "category": "purchased_transportation",
+            "line_type": "charge"
+          },
+          {
+            "amount": "26.74",
+            "category": "other_unmapped",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "agent_ending": "submit_itemization:adds_up",
+      "note_id": "n_3e5d929b",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "25.49",
+            "category": "purchased_transportation",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "25.49",
+          "category": "purchased_transportation",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "single"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [],
+        "review_reason": "model_unsure",
+        "status": "review"
+      },
+      "agent_ending": "escalate_to_review:amount_unclear",
+      "note_id": "n_3f6db869",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "58.14",
+            "category": "purchased_transportation",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "58.14",
+          "category": "purchased_transportation",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "single"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [
+          {
+            "amount": "600.00",
+            "category": "equipment_detention",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "agent_ending": "submit_itemization:does_not_add_up",
+      "note_id": "n_40b2e073",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "300.00",
+            "category": "equipment_detention",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "300.00",
+          "category": "equipment_detention",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "large"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [],
+        "review_reason": "model_unsure",
+        "status": "review"
+      },
+      "agent_ending": "escalate_to_review:amount_unclear",
+      "note_id": "n_46b5c46a",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "300.00",
+            "category": "equipment_detention",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "300.00",
+          "category": "equipment_detention",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "large"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [],
+        "review_reason": "model_unsure",
+        "status": "review"
+      },
+      "agent_ending": "escalate_to_review:amount_unclear",
+      "note_id": "n_4d2d6c24",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "113.04",
+            "category": "purchased_transportation",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "113.04",
+          "category": "purchased_transportation",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "large"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [
+          {
+            "amount": "20.00",
+            "category": "purchased_transportation",
+            "line_type": "charge"
+          },
+          {
+            "amount": "164.70",
+            "category": "other_unmapped",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "agent_ending": "submit_itemization:adds_up",
+      "note_id": "n_7989f1e4",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "20.00",
+            "category": "purchased_transportation",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "20.00",
+          "category": "purchased_transportation",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "large"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [],
+        "review_reason": "model_unsure",
+        "status": "review"
+      },
+      "agent_ending": "escalate_to_review:charge_unclear",
+      "note_id": "n_9aa3be36",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "25.27",
+            "category": "driver_detention",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "25.27",
+          "category": "driver_detention",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "single"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [],
+        "review_reason": "model_unsure",
+        "status": "review"
+      },
+      "agent_ending": "escalate_to_review:charge_unclear",
+      "note_id": "n_9bed7a52",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "103.50",
+            "category": "purchased_transportation",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "103.50",
+          "category": "purchased_transportation",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "large"
+    },
+    {
+      "agent": {
+        "correct": false,
+        "items": [],
+        "review_reason": "model_unsure",
+        "status": "review"
+      },
+      "agent_ending": "escalate_to_review:amount_unclear",
+      "note_id": "n_cfc073b5",
+      "pipeline": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "26.87",
+            "category": "purchased_transportation",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "reference": [
+        {
+          "amount": "26.87",
+          "category": "purchased_transportation",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "single"
+    },
+    {
+      "agent": {
+        "correct": true,
+        "items": [
+          {
+            "amount": "0.73",
+            "category": "fuel_surcharge",
+            "line_type": "charge"
+          }
+        ],
+        "review_reason": null,
+        "status": "ok"
+      },
+      "agent_ending": "submit_itemization:does_not_add_up",
+      "note_id": "n_e4089e7b",
+      "pipeline": {
+        "correct": false,
+        "items": [],
+        "review_reason": "model_unsure",
+        "status": "review"
+      },
+      "reference": [
+        {
+          "amount": "0.73",
+          "category": "fuel_surcharge",
+          "line_type": "charge"
+        }
+      ],
+      "stratum": "single"
+    }
+  ],
+  "experiment": "algorithm-comparison-v1",
+  "labels": "model-drafted, then reviewed with AI assistance by one team member; not independently double-labelled",
+  "model": "claude-opus-5-5",
+  "model_entry": {
+    "api_key_env": "CLAUDE_API_KEY",
+    "base_url": null,
+    "cache_read_usd_per_mtok": "0.20",
+    "cache_write_usd_per_mtok": "5.00",
+    "effort": "medium",
+    "input_usd_per_mtok": "4.00",
+    "max_tokens": 16000,
+    "model": "claude-opus-5-5",
+    "name": "claude-opus-5-5",
+    "output_usd_per_mtok": "20.00",
+    "provider": "anthropic",
+    "refusal_fallback": true,
+    "temperature": 0.0
+  },
+  "notes": 200,
+  "paired": {
+    "all_notes": {
+      "both_correct": 178,
+      "both_wrong_or_abstained": 7,
+      "exact_mcnemar_p": 0.001,
+      "n": 200,
+      "only_agent_correct": 1,
+      "only_pipeline_correct": 14
+    },
+    "answered_by_both": {
+      "exact_mcnemar_p": 0.25,
+      "n": 183,
+      "only_agent_correct": 0,
+      "only_pipeline_correct": 3
+    }
+  },
+  "pipeline_prompt_sha256": "3929a03f9e2a6d5aeb610be8d897e3c4901e7f631d3d4bd209164bf6b670deb4",
+  "reference_notes": 200,
+  "reference_sha256": "f1c566fe2bf036088765db61ecd0cd8e6f84ea8822416ada6bc21d067ab33697",
+  "scorer": "kpi.accuracy as in independent.py: exact category and amount within 0.01; abstentions excluded from agreement, counted in strict yield",
+  "spend_usd": {
+    "cap": "25",
+    "total_all_invocations": "8.400611"
+  },
+  "unanswered": {
+    "agent": 0,
+    "pipeline": 0
+  }
+}
