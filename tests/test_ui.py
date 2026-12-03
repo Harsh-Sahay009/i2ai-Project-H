@@ -118,10 +118,21 @@ def test_a_file_that_is_not_a_workbook_cannot_start(web):
     assert "cannot be read" in text and DISABLED in text
 
 
-def test_a_file_flagged_by_the_scan_gives_a_count_and_no_note_text(web):
+def test_a_file_flagged_by_the_scan_can_run(web):
     path = fresh_file(web.world, "SEE JANE.ROE@EXAMPLE.ORG CHARGE $50.00")
     text = web.get(upload(web, path).headers["location"]).text
-    assert "flagged 1 notes" in text and DISABLED in text and "JANE" not in text
+    assert "flagged" not in text and DISABLED not in text
+
+
+def test_the_dataset_uploaded_under_another_name_runs_when_the_folder_lost_its_copy(web):
+    data = web.world.export.read_bytes()
+    web.world.export.unlink()
+    renamed = web.world.tmp / "uploaded from another pc.xlsx"
+    renamed.write_bytes(data)
+    reply = upload(web, renamed)
+    renamed.unlink()
+    text = web.get(reply.headers["location"]).text
+    assert "uploaded from another pc.xlsx" in text and "the full KPIs" in text and DISABLED not in text
 
 
 def test_the_dataset_file_needs_no_calls_after_a_run_and_gets_full_kpis(web):

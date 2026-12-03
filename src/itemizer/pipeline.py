@@ -26,7 +26,7 @@ from .bootstrap import labels as lb
 from .bootstrap import split as sp
 from .bootstrap import taxonomy as tx
 from .bootstrap.data import (
-    Config, ContractError, DisputeRow, Note, Workspace, fingerprint, group_notes, load_config, load_export, sha256_file,
+    Config, ContractError, DisputeRow, Note, Workspace, find_dataset, fingerprint, group_notes, load_config, load_export, sha256_file,
 )
 from .contracts import NoteResult, RowResult, RunManifest
 from .grammar import GRAMMAR_VERSION
@@ -81,9 +81,7 @@ def load_settings(root: Path) -> dict:
 def load_project(root: Path) -> Project:
     cfg = load_config(root / CONFIG)
     ws = Workspace(cfg, root)
-    dataset = root / cfg.source_file
-    if not dataset.exists():
-        raise ContractError(f"dataset file not found: {cfg.source_file}")
+    dataset = find_dataset(root, cfg, ws)
     rows, _ = load_export(dataset, cfg.examples_sheet)
     split = ws.read_json("split_manifest.json")
     if split["dataset_sha256"] != sha256_file(dataset):
@@ -151,6 +149,10 @@ def _left_out_of_send(project: Project, spec: ModelSpec, notes: dict[str, Note],
     """Notes that may not leave this machine. A model on this machine sends nothing out, so nothing is left out for it.
 
     Local is decided by the server's address, because any provider name can point at a remote server.
+
+    The decision recorded on the dataset's scan applies to every export. The data is open (ADR 0013) and a client cleans
+    its own exports, so a note the scan flags in another export is sent, unless the decision is to exclude flagged notes:
+    then it stays here and its rows go to Review, as on the dataset.
     """
     if spec.base_url and urlparse(spec.base_url).hostname in _THIS_MACHINE:
         return set()
@@ -158,12 +160,10 @@ def _left_out_of_send(project: Project, spec: ModelSpec, notes: dict[str, Note],
     if project.ws.read_json("scan_report.json")["findings"] != sp.scan(project.notes)["findings"]:
         raise ContractError("scan_report.json does not match the dataset file, so the decision on it does not apply. Nothing was "
                             "sent. Run `itemizer gt scan` and record a decision again")
-    if not is_dataset:  # the recorded scan and decision cover the dataset file, and not this one
-        flagged = sp.scan(notes)["notes_flagged"]
-        if flagged:
-            raise ContractError(f"the scan flagged {flagged} notes in this export, which is not the cleared dataset file. "
-                                "Nothing was sent. Use a local model, or clean the export.")
-    return left_out
+    if is_dataset:
+        return left_out
+    excluding = project.ws.exists("scan_decision.json") and project.ws.read_json("scan_decision.json")["decision"] == "exclude_flagged"
+    return {finding["fingerprint"] for finding in sp.scan(notes)["findings"]} if excluding else set()
 
 
 def _budget(settings: dict) -> Budget:

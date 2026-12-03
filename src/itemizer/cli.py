@@ -10,7 +10,7 @@ import typer
 from .bootstrap import labels as lb
 from .bootstrap import split as sp
 from .bootstrap import taxonomy as tx
-from .bootstrap.data import Config, ContractError, Workspace, group_notes, load_config, load_export, sha256_file
+from .bootstrap.data import Config, ContractError, Workspace, find_dataset, group_notes, load_config, load_export, sha256_file
 
 # Locals are never shown on a crash: they can hold the API key or a note.
 app = typer.Typer(no_args_is_help=True, help="Freight Invoice Itemizer.", pretty_exceptions_show_locals=False)
@@ -35,9 +35,7 @@ class Context:
         self.root = Path.cwd()
         self.cfg: Config = load_config(self.root / config)
         self.ws = Workspace(self.cfg, self.root)
-        self.export = self.root / self.cfg.source_file
-        if not self.export.exists():
-            raise ContractError(f"dataset file not found: {self.cfg.source_file}")
+        self.export = find_dataset(self.root, self.cfg, self.ws)
         self.rows, self.examples = load_export(self.export, self.cfg.examples_sheet)
         self.notes = group_notes(self.rows, self.cfg.large_dispute_usd)
 

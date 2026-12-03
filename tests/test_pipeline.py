@@ -249,13 +249,35 @@ def test_another_export_holding_held_back_notes_waits_for_the_freeze(d3, held_in
     assert d3.calls == []
 
 
-def test_another_export_flagged_by_the_scan_stays_on_this_machine(d3):
+def test_another_export_flagged_by_the_scan_is_sent_under_the_recorded_decision(d3):
     path = _other_export(d3.tmp / "other.xlsx", ["SEE JANE.ROE@EXAMPLE.ORG CHARGE $50.00"])
-    with pytest.raises(ContractError, match="flagged 1 notes") as caught:
-        pipeline.run(d3.tmp, export=path)
-    assert "JANE" not in str(caught.value) and d3.calls == []
-    outcome = pipeline.run(d3.tmp, model_name="local-qwen", export=path)  # a local model sends nothing out
+    outcome = pipeline.run(d3.tmp, export=path)  # the decision is "accept": the data is open, and a client cleans its exports
     assert outcome.notes == 1 and len(d3.calls) == 1
+
+
+def test_another_export_keeps_flagged_notes_back_when_the_decision_excludes_them(d3):
+    d3.ws.write_json("scan_decision.json", {"decision": "exclude_flagged"})
+    path = _other_export(d3.tmp / "other.xlsx", ["SEE JANE.ROE@EXAMPLE.ORG CHARGE $50.00", "FRESH CHARGE $50.00"])
+    outcome = pipeline.run(d3.tmp, export=path)
+    assert len(d3.calls) == 1 and not any("JANE" in call.user for call in d3.calls)
+    flagged = next(line for line in run_lines(outcome.workbook) if "JANE" in line["description"])
+    assert flagged["outcome"] == "review"
+
+
+# ---- the dataset file under another name
+def test_the_dataset_renamed_on_disk_is_found_by_its_content(d3):
+    (d3.tmp / "export.xlsx").rename(d3.tmp / "AutoPay renamed copy.xlsx")
+    project = pipeline.load_project(d3.tmp)
+    assert project.dataset.name == "AutoPay renamed copy.xlsx" and len(project.rows) == len(d3.rows)
+
+
+def test_a_missing_dataset_says_how_to_bring_it_back(d3):
+    (d3.tmp / "export.xlsx").unlink()
+    with pytest.raises(ContractError, match="under any name, or upload it"):
+        pipeline.load_project(d3.tmp)
+    d3.ws.path("split_manifest.json").unlink()  # a fresh copy of the repo: Git carries neither the file nor the data folder
+    with pytest.raises(ContractError, match="public-root"):
+        pipeline.load_project(d3.tmp)
 
 
 # ---- what may be sent
