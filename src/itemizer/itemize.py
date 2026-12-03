@@ -23,7 +23,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from .bootstrap.data import ContractError, DisputeRow, Note, fingerprint, to_money
+from .bootstrap.data import ContractError, DisputeRow, Note, fingerprint, group_notes, to_money
 from .contracts import NoteResult, RowResult
 from .grammar import EVIDENCE_RULES, Violation, answer_schema, parse_answer
 from .providers import Completion, ModelSpec, Provider, ProviderError, ProviderRefused, cost_usd
@@ -86,6 +86,29 @@ def load_fewshots(path: Path, notes: dict[str, Note], manifest: dict, codes: Ite
     allowed = set(codes)
     return [_load_fewshot(entry, by_id, sets, allowed) for entry in entries]
 
+
+
+def load_standalone_fewshots(path: Path, codes: Iterable[str], large_dispute_usd: Decimal) -> list[FewShot]:
+    """Worked examples that carry their own text, for a folder without the team's dataset, such as a fresh install.
+
+    They are synthetic notes, so nothing ties them to a split, and they pass the same grammar check as the team's."""
+    if not path.exists():
+        raise ContractError(f"worked examples not found: {path}")
+    try:
+        entries = yaml.safe_load(path.read_text(encoding="utf-8"))["examples"]
+        rows = [DisputeRow(row_id=f"example_{number}", shipment="", invoice="", carrier="", event_date="", estimated=_ZERO,
+                           billed=_ZERO, disputed=to_money(str(entry["disputed"])), status="", reason="", note=entry["text"])
+                for number, entry in enumerate(entries, start=1)]
+    except (yaml.YAMLError, KeyError, TypeError, ValueError):
+        raise ContractError(f"{path.name} does not list examples, each with its text and disputed amount") from None
+    notes = group_notes(rows, large_dispute_usd)
+    by_id = {note.note_id: note for note in notes.values()}
+    allowed = set(codes)
+    shots = []
+    for entry, row in zip(entries, rows):
+        note = notes[fingerprint(row.note)]
+        shots.append(_load_fewshot({**entry, "note_id": note.note_id}, by_id, {note.note_id: "TRAIN"}, allowed))
+    return shots
 
 def _describe_category(category: dict) -> str:
     lines = [f"- `{category['code']}` ({category['name']}): {category['definition']}"]

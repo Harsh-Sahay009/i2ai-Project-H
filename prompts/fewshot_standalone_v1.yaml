@@ -1,0 +1,33 @@
+# Worked examples for a folder without the team's dataset, such as a fresh install. They carry their own text,
+# because they are synthetic notes from itemizer.agent.synth (public_root._dataset_notes, seed 20261201), not client notes.
+version: fewshot-standalone@v1
+examples:
+- text: TAILGATE AND PURCHASE FEE BALANCE $ 73.03
+  disputed: '73.03'
+  source: synthetic
+  items:
+  - category: combined_charges
+    amount: '73.03'
+    start: 0
+    end: 41
+    line_type: charge
+    derivation: stated
+    basis: named_in_note
+- text: ORIGIN PER DIEM $ 45.78; TAILGATE DELIVERY 68.00
+  disputed: '113.78'
+  source: synthetic
+  items:
+  - category: origin_per_diem
+    amount: '45.78'
+    start: 0
+    end: 23
+    line_type: charge
+    derivation: stated
+    basis: named_in_note
+  - category: tailgate_delivery
+    amount: '68.00'
+    start: 25
+    end: 48
+    line_type: charge
+    derivation: stated
+    basis: named_in_note

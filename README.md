@@ -195,7 +195,7 @@ uv run itemizer agent eval --fault-injection --out /tmp/eval   # the with/withou
 
 ![The Agent page on its first load: a synthetic note worked through in 4 steps and 7 tool calls, with guardrails off and on](space/screenshot.png)
 
-The batch pipeline on real data (`itemizer ui`, `itemizer run`, `itemizer evaluate`) needs the client export and a key. `itemizer run --algorithm agent` runs the agent instead, by the same code path as the page; `itemizer compare-algorithms --max-usd 25` reruns the head-to-head. See [`docs/operator-notes.md`](docs/operator-notes.md) and the [rerun guide](deliverables/final_rerun_guide.md).
+Itemizing an export (`itemizer ui`, `itemizer run --export FILE`) needs only a key in `.env`: a fresh clone runs any workbook, under any name, in both modes, with no dataset and no `data/` folder. Only the team's accuracy evaluation (`itemizer run` with no file, `itemizer evaluate`, the status page) needs the team's dataset and its `data/` folder, which Git does not carry. `itemizer run --algorithm agent` runs the agent instead, by the same code path as the page; `itemizer compare-algorithms --max-usd 25` reruns the head-to-head. See [`docs/operator-notes.md`](docs/operator-notes.md) and the [rerun guide](deliverables/final_rerun_guide.md).
 
 ## Where things are
 

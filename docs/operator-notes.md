@@ -36,7 +36,7 @@ uv run itemizer acceptance d3              # write the D1, D2 and D3 status page
 uv run itemizer doctor                     # check the setup with no model calls
 ```
 
-The export goes in the project root, named as in `config/bootstrap.yaml`, and the key goes in `.env` as `CLAUDE_API_KEY=<key>`. Git ignores both, along with everything under `data/`. To try another model, add one entry to `config/models.yaml` and compare with `itemizer compare-models` (see `architecture/docs/11-data-contracts.md`). The weekly procedure for accountants is the skill `skills/itemizer-weekly-review/SKILL.md`.
+The key goes in `.env` as `CLAUDE_API_KEY=<key>`; with it, a fresh clone itemizes any uploaded workbook in both modes. The team's dataset, needed only for the accuracy evaluation, goes in the project root under any name (it is found by its content), with its `data/` folder. Git ignores both, along with everything under `data/`. To try another model, add one entry to `config/models.yaml` and compare with `itemizer compare-models` (see `architecture/docs/11-data-contracts.md`). The weekly procedure for accountants is the skill `skills/itemizer-weekly-review/SKILL.md`.
 
 ## Running the public site on synthetic data
 

@@ -26,11 +26,12 @@ from .bootstrap import labels as lb
 from .bootstrap import split as sp
 from .bootstrap import taxonomy as tx
 from .bootstrap.data import (
-    Config, ContractError, DisputeRow, Note, Workspace, find_dataset, fingerprint, group_notes, load_config, load_export, sha256_file,
+    Config, ContractError, DisputeRow, Note, Workspace, find_dataset, fingerprint, missing_dataset, group_notes, load_config, load_export, sha256_file,
 )
 from .contracts import NoteResult, RowResult, RunManifest
 from .grammar import GRAMMAR_VERSION
-from .itemize import Budget, Policy, assign_rows, build_system_prompt, itemize_notes, load_fewshots, notes_needing_a_call
+from .itemize import (Budget, Policy, assign_rows, build_system_prompt, itemize_notes, load_fewshots,
+                      load_standalone_fewshots, notes_needing_a_call)
 from .output import charge_lines, write_workbook
 from .providers import ModelSpec, get_provider, load_models
 
@@ -41,6 +42,7 @@ CATEGORIES = Path("taxonomy/categories.yaml")
 APPROVAL = Path("taxonomy/approval.yaml")
 PROMPT = Path("prompts/itemize_v1.md")
 FEWSHOTS = Path("prompts/fewshot_v1.yaml")
+STANDALONE_FEWSHOTS = Path("prompts/fewshot_standalone_v1.yaml")  # synthetic, with their text: no dataset needed
 SETS = {"train": "TRAIN", "validation": "VALIDATION"}
 _THIS_MACHINE = ("localhost", "127.0.0.1", "::1")
 _RUN_ID = re.compile(r"run_[0-9a-f]{16}")
@@ -48,24 +50,32 @@ _RUN_ID = re.compile(r"run_[0-9a-f]{16}")
 
 @dataclasses.dataclass
 class Project:
-    """The settings, the dataset file and the split that every command here works from."""
+    """The settings, and the team's labelled dataset with its split when this folder has them.
+
+    Itemizing a workbook needs neither: they serve the accuracy evaluation, the held-back TEST notes and the pipeline's
+    worked examples. A fresh install has no dataset, and every upload still runs.
+    """
 
     root: Path
     cfg: Config
     ws: Workspace
     settings: dict
-    dataset: Path
+    dataset: Path | None
     rows: list[DisputeRow]
     notes: dict[str, Note]
-    split: dict
+    split: dict | None
 
     @property
     def data_root(self) -> Path:
         return self.root / self.cfg.data_root
 
+    @property
+    def has_dataset(self) -> bool:
+        return self.dataset is not None and self.split is not None
+
     def categories(self) -> list[dict]:
         taxonomy = tx.load_taxonomy(self.root / CATEGORIES)
-        problems = tx.validate_taxonomy(taxonomy, self.notes)
+        problems = tx.validate_taxonomy(taxonomy, self.notes if self.has_dataset else None)
         if problems:
             raise ContractError("the taxonomy has problems: " + "; ".join(problems))
         return taxonomy["categories"]
@@ -78,15 +88,35 @@ def load_settings(root: Path) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
 
-def load_project(root: Path) -> Project:
+def load_project(root: Path, dataset_needed: bool = True) -> Project:
+    """The project. Commands that measure accuracy need the team's dataset and its split; itemizing a workbook does not,
+    so `run` and `inspect_export` load without them and any upload runs on a fresh install."""
     cfg = load_config(root / CONFIG)
     ws = Workspace(cfg, root)
     dataset = find_dataset(root, cfg, ws)
+    split = ws.read_json("split_manifest.json") if ws.exists("split_manifest.json") else None
+    if dataset is None or split is None:
+        if dataset_needed:
+            raise missing_dataset(cfg, ws) if dataset is None else ContractError(
+                "split_manifest.json does not exist yet; run the earlier step first")
+        return Project(root, cfg, ws, load_settings(root), None, [], {}, split)
     rows, _ = load_export(dataset, cfg.examples_sheet)
-    split = ws.read_json("split_manifest.json")
     if split["dataset_sha256"] != sha256_file(dataset):
         raise ContractError("the dataset file changed after the split was made")
     return Project(root, cfg, ws, load_settings(root), dataset, rows, group_notes(rows, cfg.large_dispute_usd), split)
+
+
+def _is_dataset(project: Project, path: Path) -> bool:
+    """By content, so a copy under another name counts. Only a folder holding the team's dataset has one."""
+    return project.has_dataset and sha256_file(path) == project.split["dataset_sha256"]
+
+
+def _fewshots(project: Project, codes: set[str]) -> tuple[list, Path]:
+    """The pipeline's worked examples: the team's, read from its dataset, or the synthetic ones that carry their own text."""
+    if project.has_dataset:
+        return load_fewshots(project.root / FEWSHOTS, project.notes, project.split, codes), project.root / FEWSHOTS
+    path = project.root / STANDALONE_FEWSHOTS
+    return load_standalone_fewshots(path, codes, project.cfg.large_dispute_usd), path
 
 
 def choose_model(root: Path, name: str | None) -> ModelSpec:
@@ -133,7 +163,7 @@ def _select(project: Project, rows: list[DisputeRow], notes: dict[str, Note], is
         raise ContractError(f"--set must be one of {', '.join(sorted(SETS))}. TEST is never a development set.")
     if set_name is not None and not is_dataset:
         raise ContractError("--set applies to the dataset file only")
-    if not lb.is_test_frozen(project.ws):
+    if project.split is not None and not lb.is_test_frozen(project.ws):  # without a split, no note is held back
         if is_dataset and set_name is None:
             raise ContractError("a run on all rows waits until TEST is frozen, so labellers never see tool output on TEST "
                                 "notes. Use --set train or --set validation until then.")
@@ -158,6 +188,11 @@ def _left_out_of_send(project: Project, spec: ModelSpec, notes: dict[str, Note],
     then it stays here and its rows go to Review, as on the dataset.
     """
     if spec.base_url and urlparse(spec.base_url).hostname in _THIS_MACHINE:
+        return set()
+    if not project.has_dataset:  # no dataset here, so no scan of it to decide on: the data class alone decides
+        if project.cfg.dataset_class != "open_anonymized":
+            raise ContractError(f"data.dataset_class is {project.cfg.dataset_class}: no text may go to an external model "
+                                "(ADR 0013). Use a local model")
         return set()
     left_out = sp.check_external_send(project.ws)
     if project.ws.read_json("scan_report.json")["findings"] != sp.scan(project.notes)["findings"]:
@@ -191,8 +226,8 @@ def _config_sha(project: Project, left_out: set[str]) -> str:
 
 
 def _manifest(project: Project, spec: ModelSpec, export: Path, set_name: str | None, limit: int | None, system: str,
-              left_out: set[str], algorithm: str = "pipeline") -> RunManifest:
-    is_dataset = sha256_file(export) == project.split["dataset_sha256"]
+              left_out: set[str], algorithm: str = "pipeline", fewshot_path: Path | None = None) -> RunManifest:
+    is_dataset = _is_dataset(project, export)
     code_sha, commit, dirty = _code_identity(project.root)
     return RunManifest(
         dataset_sha256=sha256_file(export),
@@ -200,7 +235,7 @@ def _manifest(project: Project, spec: ModelSpec, export: Path, set_name: str | N
         limit=limit,
         taxonomy_sha256=sha256_file(project.root / CATEGORIES),
         prompt_sha256=hashlib.sha256(system.encode("utf-8")).hexdigest(),
-        fewshot_sha256=sha256_file(project.root / FEWSHOTS),
+        fewshot_sha256=sha256_file(fewshot_path or project.root / FEWSHOTS),
         grammar_version=GRAMMAR_VERSION,
         model=spec.model_dump(mode="json"),
         config_sha256=_config_sha(project, left_out),
@@ -256,11 +291,11 @@ def agent_system_prompt() -> str:
 def inspect_export(root: Path, path: Path, model_name: str | None = None, algorithm: str = "pipeline") -> dict:
     """What a run on this file would do, by the same rules as `run`, before anything is paid for. Counts and plain messages only."""
     algorithm = algorithms.check(algorithm)
-    project = load_project(root)
+    project = load_project(root, dataset_needed=False)
     spec = choose_model(root, model_name)
     limit = project.settings.get("budget", {}).get("max_usd_per_run", "0")
     report: dict = {"model": spec.name, "algorithm": algorithm, "rows": 0, "notes": 0, "new_calls": 0, "estimated_usd": "0.00", "budget_usd": str(limit), "full_kpis": False, "stops": []}
-    is_dataset = sha256_file(path) == project.split["dataset_sha256"]
+    is_dataset = _is_dataset(project, path)
     try:
         rows, notes = (project.rows, project.notes) if is_dataset else _read_export(project, path)
     except ContractError as exc:
@@ -279,7 +314,7 @@ def inspect_export(root: Path, path: Path, model_name: str | None = None, algori
             report["stops"].append(str(exc))
     categories = project.categories()
     codes = {c["code"] for c in categories}
-    system = build_system_prompt(categories, load_fewshots(root / FEWSHOTS, project.notes, project.split, codes), root / PROMPT)
+    system = build_system_prompt(categories, _fewshots(project, codes)[0], root / PROMPT)
     sent = {fp: note for fp, note in notes.items() if fp not in left_out}
     if algorithm == "agent":
         report["new_calls"] = notes_needing_a_run(sent, spec, load_agent_categories(root / CATEGORIES), project.data_root / "cache",
@@ -307,12 +342,14 @@ def run(root: Path, model_name: str | None = None, set_name: str | None = None, 
     `algorithm` chooses how each note is read: `pipeline` (one structured call per note) or `agent` (the tool-calling
     agent with every guard on). Rows, outcomes, the workbook and the KPIs come from the same code either way."""
     algorithm = algorithms.check(algorithm)
-    project = load_project(root)
+    project = load_project(root, dataset_needed=False)
     spec = choose_model(root, model_name)
+    if export is None and project.dataset is None:
+        raise missing_dataset(project.cfg, project.ws)
     path = Path(export) if export else project.dataset
     if not path.is_file():
         raise ContractError(f"export not found, or it cannot be read as a file: {path}")
-    is_dataset = sha256_file(path) == project.split["dataset_sha256"]  # by content, so a copy under another name counts
+    is_dataset = _is_dataset(project, path)
     rows, notes = (project.rows, project.notes) if is_dataset else _read_export(project, path)
     rows, notes = _select(project, rows, notes, is_dataset, set_name, limit)
     if not rows:
@@ -320,7 +357,7 @@ def run(root: Path, model_name: str | None = None, set_name: str | None = None, 
 
     categories = project.categories()
     codes = {c["code"] for c in categories}
-    fewshots = load_fewshots(root / FEWSHOTS, project.notes, project.split, codes)
+    fewshots, fewshot_path = _fewshots(project, codes)
     system = build_system_prompt(categories, fewshots, root / PROMPT)
     left_out = _left_out_of_send(project, spec, notes, is_dataset)
     kept_back = sorted(shot.note.note_id for shot in fewshots if shot.note.fingerprint in left_out) if algorithm == "pipeline" else []
@@ -329,7 +366,7 @@ def run(root: Path, model_name: str | None = None, set_name: str | None = None, 
     if kept_back:  # the prompt goes out with every call, so these would be sent whatever happens to the notes themselves
         raise ContractError(f"worked examples {', '.join(kept_back)} are notes the scan decision keeps back. Nothing was sent. "
                             "Choose other examples, or use a local model")
-    manifest = _manifest(project, spec, path, set_name, limit, system, left_out, algorithm)
+    manifest = _manifest(project, spec, path, set_name, limit, system, left_out, algorithm, fewshot_path)
     folder = project.data_root / "runs" / manifest.run_id
     folder.mkdir(parents=True, exist_ok=True)
     _write_json(folder / "manifest.json", {"run_id": manifest.run_id, **manifest.model_dump(mode="json")})
