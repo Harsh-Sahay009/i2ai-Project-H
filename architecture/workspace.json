@@ -17,23 +17,23 @@
       "status" : "Accepted.",
       "title" : "Guardrail ablation only in an isolated experiment environment"
     }, {
-      "content" : "# 11. Plain HTML UI served by a thin Python server\n\nDate: 2026-11-02\n\n## Status\n\nAccepted. Amends [7. Web UI for upload, results, error review and review](#7): replaces Streamlit and OIDC login. The pages and rules in ADR 0007 stay.\n\n## Context\n\nThe team wants plain HTML instead of Streamlit because it is easier to manage. Uploading an export, starting a run and submitting a review must all work in the browser. A static HTML file cannot store an upload, start a job or save a decision, so the pages need a server.\n\nADR 0007 also relied on OIDC login and an IP allowlist. Both depended on unanswered questions about PPG's identity provider and network. The dataset decision in ADR 0013 removes the need for them.\n\n## Decision\n\n- **Server-rendered HTML.** FastAPI with Jinja2 templates and plain HTML forms. A small amount of plain JavaScript adds item rows on the review page and polls run status. No Node build step and no React.\n- **One process.** `itemizer ui` starts the server. Caddy in front of it provides TLS.\n- **Login.** Usernames with hashed passwords, stored on the server and never in Git. A signed session cookie, a CSRF token on every POST, and roles from `ui.role_map` checked on the server for every action.\n- **No business logic in the UI.** Every action calls a service function that the CLI also uses, as in ADR 0007.\n- **One set of KPI templates.** The KPI View and the static KPI Dashboard render the same Jinja2 and Vega-Lite panels.\n\nBlind labelling, blind audit rows, aggregate-only TEST results, the single review intake and the Excel fallback all stay as ADR 0007 describes them.\n\nAlternatives considered:\n\n- Streamlit (ADR 0007): less code, with built-in login and table editing. Not chosen because the team wants plain HTML.\n- Static HTML only: the simplest to deploy, but it cannot upload, start a run or save a review in the browser.\n- FastAPI + React: adds a build step and about twice the code (ADR 0007).\n\n## Consequences\n\n- Deployment is one Python process behind a proxy. That is about the same effort as Streamlit, not less. The gain is plain pages the team controls and can test with ordinary HTTP requests.\n- There is more UI code than with Streamlit, because login, sessions, CSRF protection, forms and item editing are now the team's own. ADR 0007's estimate of 800–1,200 lines assumed Streamlit, so expect more. The new size has not been measured.\n- Password storage, session handling and upload handling become the team's responsibility. `add-web-ui` covers them with tasks and tests.\n- PPG users sign in with an account the team issues, so login no longer depends on PPG IT. The server is reachable over HTTPS from any network.\n",
+      "content" : "# 11. Plain HTML UI served by a thin Python server\n\nDate: 2026-11-02\n\n## Status\n\nAccepted. Amends [7. Web UI for upload, results, error review and review](#7): replaces Streamlit and OIDC login. The pages and rules in ADR 0007 stay. [16. A local upload page before D3](#16) builds the upload, run and KPI pages first, on one machine, and login waits for the full UI.\n\n## Context\n\nThe team wants plain HTML instead of Streamlit because it is easier to manage. Uploading an export, starting a run and submitting a review must all work in the browser. A static HTML file cannot store an upload, start a job or save a decision, so the pages need a server.\n\nADR 0007 also relied on OIDC login and an IP allowlist. Both depended on unanswered questions about PPG's identity provider and network. The dataset decision in ADR 0013 removes the need for them.\n\n## Decision\n\n- **Server-rendered HTML.** FastAPI with Jinja2 templates and plain HTML forms. A small amount of plain JavaScript adds item rows on the review page and polls run status. No Node build step and no React.\n- **One process.** `itemizer ui` starts the server. Caddy in front of it provides TLS.\n- **Login.** Usernames with hashed passwords, stored on the server and never in Git. A signed session cookie, a CSRF token on every POST, and roles from `ui.role_map` checked on the server for every action.\n- **No business logic in the UI.** Every action calls a service function that the CLI also uses, as in ADR 0007.\n- **One set of KPI templates.** The KPI View and the static KPI Dashboard render the same Jinja2 and Vega-Lite panels.\n\nBlind labelling, blind audit rows, aggregate-only TEST results, the single review intake and the Excel fallback all stay as ADR 0007 describes them.\n\nAlternatives considered:\n\n- Streamlit (ADR 0007): less code, with built-in login and table editing. Not chosen because the team wants plain HTML.\n- Static HTML only: the simplest to deploy, but it cannot upload, start a run or save a review in the browser.\n- FastAPI + React: adds a build step and about twice the code (ADR 0007).\n\n## Consequences\n\n- Deployment is one Python process behind a proxy. That is about the same effort as Streamlit, not less. The gain is plain pages the team controls and can test with ordinary HTTP requests.\n- There is more UI code than with Streamlit, because login, sessions, CSRF protection, forms and item editing are now the team's own. ADR 0007's estimate of 800–1,200 lines assumed Streamlit, so expect more. The new size has not been measured.\n- Password storage, session handling and upload handling become the team's responsibility. `add-web-ui` covers them with tasks and tests.\n- PPG users sign in with an account the team issues, so login no longer depends on PPG IT. The server is reachable over HTTPS from any network.\n",
       "date" : "2026-11-02T00:00:00Z",
       "format" : "Markdown",
       "id" : "11",
       "links" : [ {
-        "description" : "Accepted. Amends",
-        "id" : "7"
+        "description" : "Accepted. Amends [7. Web UI for upload, results, error review and review](0007-web-ui-for-upload-review-results.md): replaces Streamlit and OIDC login. The pages and rules in ADR 0007 stay.",
+        "id" : "16"
       } ],
       "status" : "Accepted.",
       "title" : "Plain HTML UI served by a thin Python server"
     }, {
-      "content" : "# 12. Separate train, validation and test sets from one file\n\nDate: 2026-11-02\n\n## Status\n\nAccepted. Amends [4. \"Training Algorithm\" means calibration and configuration tuning, not weight training](#4) and [5. KPIs are computed only from immutable versioned inputs](#5). Replaces the DEV set with TRAIN and VALIDATION.\n\n## Context\n\nThe architecture had TEST and FRESH but one DEV set doing three jobs: writing the lexicon and few-shot examples, fitting calibration and thresholds, and judging candidate changes. A change could be judged on the same notes it was built from.\n\nTo guard against that, the promotion gate evaluated every candidate on TEST, up to 5 times per milestone. Choosing between candidates on TEST results is tuning, even with aggregates only, and the scope says the test set \"is never used to tune the tool\".\n\nThe team has also decided that every partition comes from one file (ADR 0013). That file has 1,347 rows, 729 distinct notes and 9 rows with no note. 636 notes appear once, and the top 10 notes cover 423 rows. Dollars are concentrated: the largest 10% of rows hold about 70% of the disputed dollars.\n\n## Decision\n\n| Set | Used for | Who writes the labels | Row-level reading by the team |\n|---|---|---|---|\n| **TRAIN** | Lexicon, few-shot examples, prompts, rules, case mining | People; may start from model suggestions, recorded as such | Yes |\n| **VALIDATION** | Calibration, thresholds, comparing candidates, promotion gate | People, without seeing tool output | Aggregates only |\n| **TEST** (D2) | Level gates at D3 and D4 only; never used to choose between candidates | People, without seeing tool output | Aggregates only until the final freeze |\n| **FRESH** | Not expected, since all data comes from one file; defined in case a new month arrives | People, without seeing tool output | Aggregates only until the final freeze |\n\nRules:\n\n- **Split by distinct note.** A normalized note belongs to exactly one set, so a repeated note can never appear in two sets.\n- **Repeated formats may cross sets.** Notes that differ only in their numbers can land in different sets, because future exports will also repeat known formats with new numbers.\n- **Report accuracy both ways.** Each TEST note records whether its format appears in TRAIN, and accuracy is reported for seen and unseen formats.\n- **Draw TEST first:** 100 single-charge, 50 multi-charge and 50 large-dispute notes, stratified by how often each note repeats. Large means at or above `strata.large_dispute_usd`. TEST over-samples large disputes on purpose, and weighting back to the real mix corrects for it.\n- **Reserve.** `split.test_reserve_notes` (20) extra notes replace TEST notes if the labelled mix is off. After sealing, unused reserve notes join TRAIN and VALIDATION. Nobody has seen them, so nothing leaks.\n- **Already-labelled notes go to TRAIN.** The notes in the team's example sheet have been read and labelled by hand, and notes quoted as D1 examples are visible to everyone, so they stay in TRAIN.\n- **Notes read while drafting D1 never enter TEST.** They can go to TRAIN or VALIDATION. Keeping them all in TRAIN would leave VALIDATION with almost no multi-charge notes, because the file has only 94.\n- **Divide the rest** into TRAIN and VALIDATION using `split.validation_share`, with the same stratification.\n- **Provisional strata.** Before labelling, the stratum comes from the money tokens in the note and the disputed amount. After labelling, it comes from the gold items.\n- **Record** the seed and the assignment of every note in a versioned split manifest, and check disjointness whenever a set or few-shot version is published.\n- **Development runs use TRAIN and VALIDATION only.** A run on the whole file happens only at a Level gate, after TEST is sealed.\n- **Where each number comes from.** Accuracy comes from TEST. Coverage comes from the run on all rows, which needs no labels.\n- **Promotion uses VALIDATION only.** The gate refuses any TEST request from the Training & Calibration Pipeline.\n- **TEST budget.** `kpi.test_peek_budget_per_milestone` defaults to 1. Every TEST evaluation is logged and the count is reported in D5.\n- SYNTH and ADV stay outside the split.\n\nThe split at seed 20261102, using provisional strata (536 single, 94 multi and 99 large notes in the file):\n\n| Set | Notes | Rows | Disputed $ | Single / multi / large |\n|---|---|---|---|---|\n| TEST | 200 | 307 | 72,237 | 100 / 50 / 50 |\n| TRAIN | 306 | 685 | 89,146 | 251 / 28 / 27 |\n| VALIDATION | 203 | 324 | 22,176 | 175 / 15 / 13 |\n| RESERVE, released after sealing | 20 | 22 | 4,446 | 10 / 1 / 9 |\n\nOf the 200 TEST notes, 138 have a format that appears in TRAIN and 62 do not. Dollars by set vary with the seed, because a few rows are very large.\n\nAlternatives considered:\n\n- **Keep each format (notes that differ only in numbers) in one set.** Rejected after simulation. The 729 notes form only 173 formats, and the largest has 98 notes. Across 300 seeds, the largest format landed entirely in TEST 35% of the time, so the tool would never train on the most common format, and TEST varied from 274 to 660 rows.\n- **Split by date.** Rejected. 73% of rows fall in June and July 2022, and August has only 40 rows with 8 notes that appear in no earlier month.\n\n## Consequences\n\n- TEST numbers stay meaningful because no candidate is ever chosen on them.\n- Because all sets come from one file, every accuracy number is labelled in-sample.\n- If a Level gate fails on TEST and the team fixes the tool and evaluates again, that is a second look at TEST. It uses budget and is reported in D5.\n- More notes need labels, and VALIDATION labelling must be blind. `add-ground-truth-bootstrap` covers this work.\n- Replay diffs at row level are available on TRAIN and replay packs only. VALIDATION shows error-type changes as aggregates, which is slower to debug but keeps VALIDATION usable.\n",
+      "content" : "# 12. Separate train, validation and test sets from one file\n\nDate: 2026-11-02\n\n## Status\n\nAccepted. TEST labels are amended by [15. Claude Opus drafts TEST labels until people have checked them](#15). Amends [4. \"Training Algorithm\" means calibration and configuration tuning, not weight training](#4) and [5. KPIs are computed only from immutable versioned inputs](#5). Replaces the DEV set with TRAIN and VALIDATION.\n\n## Context\n\nThe architecture had TEST and FRESH but one DEV set doing three jobs: writing the lexicon and few-shot examples, fitting calibration and thresholds, and judging candidate changes. A change could be judged on the same notes it was built from.\n\nTo guard against that, the promotion gate evaluated every candidate on TEST, up to 5 times per milestone. Choosing between candidates on TEST results is tuning, even with aggregates only, and the scope says the test set \"is never used to tune the tool\".\n\nThe team has also decided that every partition comes from one file (ADR 0013). That file has 1,347 rows, 729 distinct notes and 9 rows with no note. 636 notes appear once, and the top 10 notes cover 423 rows. Dollars are concentrated: the largest 10% of rows hold about 70% of the disputed dollars.\n\n## Decision\n\n| Set | Used for | Who writes the labels | Row-level reading by the team |\n|---|---|---|---|\n| **TRAIN** | Lexicon, few-shot examples, prompts, rules, case mining | People; may start from model suggestions, recorded as such | Yes |\n| **VALIDATION** | Calibration, thresholds, comparing candidates, promotion gate | People, without seeing tool output | Aggregates only |\n| **TEST** (D2) | Level gates at D3 and D4 only; never used to choose between candidates | People, without seeing tool output | Aggregates only until the final freeze |\n| **FRESH** | Not expected, since all data comes from one file; defined in case a new month arrives | People, without seeing tool output | Aggregates only until the final freeze |\n\nRules:\n\n- **Split by distinct note.** A normalized note belongs to exactly one set, so a repeated note can never appear in two sets.\n- **Repeated formats may cross sets.** Notes that differ only in their numbers can land in different sets, because future exports will also repeat known formats with new numbers.\n- **Report accuracy both ways.** Each TEST note records whether its format appears in TRAIN, and accuracy is reported for seen and unseen formats.\n- **Draw TEST first:** 100 single-charge, 50 multi-charge and 50 large-dispute notes, stratified by how often each note repeats. Large means at or above `strata.large_dispute_usd`. TEST over-samples large disputes on purpose, and weighting back to the real mix corrects for it.\n- **Reserve.** `split.test_reserve_notes` (20) extra notes replace TEST notes if the labelled mix is off. After sealing, unused reserve notes join TRAIN and VALIDATION. Nobody has seen them, so nothing leaks.\n- **Already-labelled notes go to TRAIN.** The notes in the team's example sheet have been read and labelled by hand, and notes quoted as D1 examples are visible to everyone, so they stay in TRAIN.\n- **Notes read while drafting D1 never enter TEST.** They can go to TRAIN or VALIDATION. Keeping them all in TRAIN would leave VALIDATION with almost no multi-charge notes, because the file has only 94.\n- **Divide the rest** into TRAIN and VALIDATION using `split.validation_share`, with the same stratification.\n- **Provisional strata.** Before labelling, the stratum comes from the money tokens in the note and the disputed amount. After labelling, it comes from the gold items.\n- **Record** the seed and the assignment of every note in a versioned split manifest, and check disjointness whenever a set or few-shot version is published.\n- **Development runs use TRAIN and VALIDATION only.** A run on the whole file happens only at a Level gate, after TEST is sealed.\n- **Where each number comes from.** Accuracy comes from TEST. Coverage comes from the run on all rows, which needs no labels.\n- **Promotion uses VALIDATION only.** The gate refuses any TEST request from the Training & Calibration Pipeline.\n- **TEST budget.** `kpi.test_peek_budget_per_milestone` defaults to 1. Every TEST evaluation is logged and the count is reported in D5.\n- SYNTH and ADV stay outside the split.\n\nThe split at seed 20261102, using provisional strata (536 single, 94 multi and 99 large notes in the file):\n\n| Set | Notes | Rows | Disputed $ | Single / multi / large |\n|---|---|---|---|---|\n| TEST | 200 | 307 | 72,237 | 100 / 50 / 50 |\n| TRAIN | 306 | 685 | 89,146 | 251 / 28 / 27 |\n| VALIDATION | 203 | 324 | 22,176 | 175 / 15 / 13 |\n| RESERVE, released after sealing | 20 | 22 | 4,446 | 10 / 1 / 9 |\n\nOf the 200 TEST notes, 138 have a format that appears in TRAIN and 62 do not. Dollars by set vary with the seed, because a few rows are very large.\n\nAlternatives considered:\n\n- **Keep each format (notes that differ only in numbers) in one set.** Rejected after simulation. The 729 notes form only 173 formats, and the largest has 98 notes. Across 300 seeds, the largest format landed entirely in TEST 35% of the time, so the tool would never train on the most common format, and TEST varied from 274 to 660 rows.\n- **Split by date.** Rejected. 73% of rows fall in June and July 2022, and August has only 40 rows with 8 notes that appear in no earlier month.\n\n## Consequences\n\n- TEST numbers stay meaningful because no candidate is ever chosen on them.\n- Because all sets come from one file, every accuracy number is labelled in-sample.\n- If a Level gate fails on TEST and the team fixes the tool and evaluates again, that is a second look at TEST. It uses budget and is reported in D5.\n- More notes need labels, and VALIDATION labelling must be blind. `add-ground-truth-bootstrap` covers this work.\n- Replay diffs at row level are available on TRAIN and replay packs only. VALIDATION shows error-type changes as aggregates, which is slower to debug but keeps VALIDATION usable.\n",
       "date" : "2026-11-02T00:00:00Z",
       "format" : "Markdown",
       "id" : "12",
       "links" : [ {
-        "description" : "Accepted. Amends [4. \"Training Algorithm\" means calibration and configuration tuning, not weight training](0004-tuning-not-training.md) and",
+        "description" : "Accepted. TEST labels are amended by [15. Claude Opus drafts TEST labels until people have checked them](0015-model-drafted-test-labels.md). Amends [4. \"Training Algorithm\" means calibration and configuration tuning, not weight training](0004-tuning-not-training.md) and",
         "id" : "5"
       } ],
       "status" : "Accepted.",
@@ -50,16 +50,38 @@
       "status" : "Accepted.",
       "title" : "The project uses only an anonymized open dataset"
     }, {
-      "content" : "# 14. D3 as a thin path, with a controlled output grammar and a model registry\n\nDate: 2026-11-02\n\n## Status\n\nAccepted. Sequences [8. Itemization as a bounded tool-calling agent](#8) after D3, and refines [3. Local model by default; external API behind a fail-closed confidentiality gate](#3) with a model registry.\n\n## Context\n\nThe team will present D1, D2 and D3 together, and the full plan cannot be built in time. The team also requires that the model's output follow a controlled grammar, and that other models can be tested easily later.\n\n## Decision\n\n- **Thin path for D3.** One model call per distinct note, followed by the deterministic checks the scope requires. The agent loop, guardrails, Web UI, registries, dashboard and training pipeline come after D3, behind the same contracts.\n- **Controlled grammar.** Every answer must be one JSON object with a fixed shape, closed value lists and amounts in a fixed format. The model writes no free prose. Evidence must be copied exactly from the note. Providers enforce the shape where they can, and one parser checks every answer whichever model wrote it. A rejected answer is retried once and then goes to Review. It is never repaired.\n- **Model registry.** Models are entries in `config/models.yaml`. A model on a known API takes one entry and no code. A new API family takes one adapter class, and a shared contract test covers it automatically. `itemizer compare-models` runs models on the same TRAIN or VALIDATION notes, and never on TEST.\n- **Provisional freeze.** Because the client reviews labels and sees the results in the same meeting, TEST can be frozen on team-resolved labels first. Results are labelled provisional until the client has reviewed the labels and TEST is sealed. The same run can be re-scored after that without using TEST budget.\n\nAlternatives considered:\n\n- Build the agent for D3: more model calls and more code in three days, with no D3 condition that needs it.\n- Trust each provider's structured output alone: providers support different schema features, and some have none, so a parser that checks every answer is what makes models comparable.\n\n## Consequences\n\n- A weak model shows up as a low valid-first-try rate and more Review rows, not as bad data in the workbook.\n- Level 1 numbers shown at the presentation are provisional, and can change if the client corrects labels.\n- Course requirements that depend on the agent and guardrails are still to be built after D3.\n",
+      "content" : "# 14. D3 as a thin path, with a controlled output grammar and a model registry\n\nDate: 2026-11-02\n\n## Status\n\nAccepted. The Web UI part is amended by [16. A local upload page before D3](#16). Sequences [8. Itemization as a bounded tool-calling agent](#8) after D3, and refines [3. Local model by default; external API behind a fail-closed confidentiality gate](#3) with a model registry.\n\n## Context\n\nThe team will present D1, D2 and D3 together, and the full plan cannot be built in time. The team also requires that the model's output follow a controlled grammar, and that other models can be tested easily later.\n\n## Decision\n\n- **Thin path for D3.** One model call per distinct note, followed by the deterministic checks the scope requires. The agent loop, guardrails, Web UI, registries, dashboard and training pipeline come after D3, behind the same contracts.\n- **Controlled grammar.** Every answer must be one JSON object with a fixed shape, closed value lists and amounts in a fixed format. The model writes no free prose. Evidence must be copied exactly from the note. Providers enforce the shape where they can, and one parser checks every answer whichever model wrote it. A rejected answer is retried once and then goes to Review. It is never repaired.\n- **Model registry.** Models are entries in `config/models.yaml`. A model on a known API takes one entry and no code. A new API family takes one adapter class, and a shared contract test covers it automatically. `itemizer compare-models` runs models on the same TRAIN or VALIDATION notes, and never on TEST.\n- **Provisional freeze.** Because the client reviews labels and sees the results in the same meeting, TEST can be frozen on team-resolved labels first. Results are labelled provisional until the client has reviewed the labels and TEST is sealed. The same run can be re-scored after that without using TEST budget.\n\nAlternatives considered:\n\n- Build the agent for D3: more model calls and more code in three days, with no D3 condition that needs it.\n- Trust each provider's structured output alone: providers support different schema features, and some have none, so a parser that checks every answer is what makes models comparable.\n\n## Consequences\n\n- A weak model shows up as a low valid-first-try rate and more Review rows, not as bad data in the workbook.\n- Level 1 numbers shown at the presentation are provisional, and can change if the client corrects labels.\n- Course requirements that depend on the agent and guardrails are still to be built after D3.\n",
       "date" : "2026-11-02T00:00:00Z",
       "format" : "Markdown",
       "id" : "14",
       "links" : [ {
-        "description" : "Accepted. Sequences [8. Itemization as a bounded tool-calling agent](0008-bounded-tool-calling-agent.md) after D3, and refines",
+        "description" : "Accepted. The Web UI part is amended by [16. A local upload page before D3](0016-local-upload-page-before-d3.md). Sequences [8. Itemization as a bounded tool-calling agent](0008-bounded-tool-calling-agent.md) after D3, and refines",
         "id" : "3"
       } ],
       "status" : "Accepted.",
       "title" : "D3 as a thin path, with a controlled output grammar and a model registry"
+    }, {
+      "content" : "# 15. Claude Opus drafts TEST labels until people have checked them\n\nDate: 2026-11-03\n\n## Status\n\nAccepted. Amends [12. Separate train, validation and test sets from one file](#12) for TEST labels only.\n\n## Context\n\nD1, D2 and D3 are presented together on 5 November, and no TEST label exists. ADR 0012 has people write TEST labels, because accuracy against labels the tool wrote only shows the tool agreeing with itself. The team has decided to have Claude Opus draft the labels now, so that D3 can be measured, and to review them afterwards.\n\n## Decision\n\nClaude Opus drafts the 200 TEST labels through the API, from the labelling rules, with no tool output. Each label is marked `model_draft`. Every number that rests on drafts says so. People can check or correct any label through a supported command, and re-scoring the same run needs no model calls. The final seal refuses while any draft is unchecked. VALIDATION stays with people.\n\n## Consequences\n\n- Until people have checked the labels, accuracy shows how far the tool agrees with Opus, and not that it is right. Level results are provisional and marked as resting on drafts.\n- D2 as the scope defines it, labelled by the team with 50 notes reviewed by the client, is not met by drafts. D3 cannot read `done` until the labels are checked and sealed.\n- The scope says the team labels the notes, so this goes on the scope change list.\n- Two passes by one model are not two people, so their agreement figure is weak evidence.\n",
+      "date" : "2026-11-03T00:00:00Z",
+      "format" : "Markdown",
+      "id" : "15",
+      "links" : [ {
+        "description" : "Accepted. Amends",
+        "id" : "12"
+      } ],
+      "status" : "Accepted.",
+      "title" : "Claude Opus drafts TEST labels until people have checked them"
+    }, {
+      "content" : "# 16. A local upload page before D3\n\nDate: 2026-11-03\n\n## Status\n\nAccepted. Amends [14. D3 as a thin path](#14), which left the Web UI until after D3, and brings part of [11. Plain HTML UI served by a thin Python server](#11) forward without its login.\n\n## Context\n\nThe team wants to show the prototype at the 5 November meeting: upload the Excel file, get the output Excel with the expenses, and see the KPIs. The signed scope says the project will not build a user interface, and CR-2 told the client the interface comes after D3.\n\n## Decision\n\nA local page, started with `itemizer ui`, on the presenter's machine. It does upload, pre-check, run with progress, download and KPIs. It has no accounts, so it binds to `127.0.0.1` and refuses requests from other sites. It follows ADR 0011: FastAPI, Jinja2 and plain forms, with no business logic. `add-web-ui` absorbs it later and adds login, hosting and review pages.\n\nAlternatives considered:\n\n- A command-line demo: no new code, and inside the signed scope, but no upload as such. It remains the fallback if the page is not ready by the evening of 4 November.\n- A hosted page, so Jake can upload from his own browser: the closest to real use, but it needs hosting, sign-in and the API key on a server, and his uploads would go to the API before he has approved external AI.\n\n## Consequences\n\n- CR-2 must change to say a local page comes before D3, and Jake must agree in writing.\n- Jake cannot use it from his own machine.\n- Only the dataset file gets accuracy, because TEST labels exist only for its notes.\n- Adding code changes every run's code hash. The TEST budget therefore follows what was scored, not the run id, so this does not read as a second peek.\n",
+      "date" : "2026-11-03T00:00:00Z",
+      "format" : "Markdown",
+      "id" : "16",
+      "links" : [ {
+        "description" : "Accepted. Amends [14. D3 as a thin path](0014-d3-thin-path-controlled-grammar-model-registry.md), which left the Web UI until after D3, and brings part of",
+        "id" : "11"
+      } ],
+      "status" : "Accepted.",
+      "title" : "A local upload page before D3"
     }, {
       "content" : "# 2. CLI and Excel review workbook instead of a graphical UI\n\nDate: 2026-10-31\n\n## Status\n\nSuperseded by [7. Web UI for upload, results, error review and review](#7) on 2026-10-31\n\n## Context\n\nSlide 2 shows a \"UI\" block. The scope (§2) excludes building a user interface. Accountants already work in Excel; D4 requires \"one command\".\n\n## Decision\n\nThe \"UI\" becomes the Run Console (Typer CLI) for the operator, and an Excel review workbook for accountants and labellers. The dashboard is a static HTML file.\n\n## Consequences\n\nNo web server, no authentication surface, data stays on team storage. Review UX is limited to Excel; workbook validation must be strict.\n",
       "date" : "2026-10-31T00:00:00Z",
@@ -138,7 +160,7 @@
       "title" : "Synthetic data for every public artifact"
     } ],
     "sections" : [ {
-      "content" : "# 1. Overview\n\n## Purpose\n\nPPG pays carriers against an estimated freight charge. When a carrier bills more, a free-text note explains the difference, and accountants read every note by hand. In 86% of the 1,347 sample rows the reason code is the catch-all \"other accessorials\", so the detail lives only in the note.\n\nThe **Freight Invoice Itemizer** reads the weekly Oracle TMS Excel export and returns an itemized table: one dispute row becomes one or more **charge items**, each with a category, an amount and the exact words it came from. Every row ends in one outcome:\n\n| Outcome | Meaning |\n|---|---|\n| **Verified** | Items add up to the disputed amount (within tolerance). Includes rows marked \"no charge stated\". |\n| **Discrepancy** | Items are clear but do not add up. Flagged for the accountant. |\n| **Review** | The tool is not confident. A person handles the row. |\n\nNon-negotiable product characteristics (scope §3), enforced as **invariants** in the common core:\n\n1. Every item shows the exact words it came from (verbatim evidence span).\n2. The tool never invents or edits an amount to make a row add up.\n3. A row that does not add up is flagged, never silently passed.\n\n## Scope boundary\n\nThe project changes only the **processing** step of the dispute lifecycle. Out of scope: how carriers write notes, any connection to Oracle TMS or accounting, pre-trip processing, and the payment decision, which stays with PPG accountants.\n\n> **Scope change (ADR 0007, ADR 0011).** The approved scope excludes a user interface. The team now includes a **Web UI** for upload, results, error review, review, adjudication and blind labelling. Scope §Approval requires changes to be agreed in writing, so this needs the client owner's written agreement.\n>\n> **Internal work.** Course and strategy-atlas work are internal team check-ins that the client owner does not need to approve.\n>\n> **Dataset (ADR 0013).** The project uses one anonymized open dataset. Notes may go to an external model, and they stay out of the public repo, poster and demos.\n\n## From the slides to C4\n\n| Slide 2 block | C4 container | Notes |\n|---|---|---|\n| UI | Web UI (plain HTML, thin Python server) + Run Console (CLI) | ADR 0007 and ADR 0011: upload, run, results, error review, review, adjudication, labelling, KPIs. The CLI stays as the pipeline owner and the D4 one-command path. |\n| Data Transformation and Check | Data Transformation & Check | Adds note fingerprinting. |\n| Router | Model Router | Confidentiality gate, fallback, cache, cost meter. |\n| API Provider | External LLM API Provider (external) + Local Model Runtime | Two providers behind one interface = exit path. |\n| Classificatier | Itemization Classifier | Evidence verifier and amount reconciler enforce invariants. |\n| Output Format | Output Formatter | Items sheet, row summary sheet, run info sheet. |\n| Human Reviewer System | Human Review System | Review service behind the Web UI; Excel workbook as offline fallback. |\n| KPI Calculator | KPI Calculator | See section 4. |\n| Daoardshb (Dashboard) | KPI View (Web UI) + KPI Dashboard | Same panel definitions; static HTML kept for D5 and offline reading. |\n| Training Algorithm | Training & Calibration Pipeline | Prompt / lexicon / threshold / calibration changes, not weight training. |\n| User | PPG Accountant, Operator, Labeler, Client Owner | Split by role and authority. |\n| *(new)* | Agent Tool Library & MCP Server | Custom tools for the itemization agent and analyst tools for Claude Code / the client (section 8). |\n| *(new)* | Guardrail Layer | Input, tool-call, output, action and privacy guards (section 8). |\n| *(new)* | Synthetic Data Generator | SYNTH and ADV sets with quality checks (section 9). |\n| *(new)* | Configuration Registry | The configurable layer (section 3). |\n| *(new)* | Version & Artifact Registry | Section 5. |\n| *(new)* | Ground Truth Store | Taxonomy (D1), locked test set (D2), TRAIN, VALIDATION and FRESH sets (ADR 0012). |\n| *(new)* | Ground Truth Bootstrap | Creates D1 and D2: profile, split, taxonomy draft, labelling packs, sealing. |\n| *(new)* | Telemetry & Episode Store | Three telemetry layers and closed cases. |\n\nThe Configuration Registry, Version & Artifact Registry, Ground Truth Store and Telemetry & Episode Store are the **common core** the atlas says every system needs before experience can compound: a logging schema, an evaluation interface, a version registry and a routing contract.\n\n## Deliverables mapping\n\n| Deliverable | Due | Status | Architecture elements |\n|---|---|---|---|\n| D1 Charge category list | 15 Oct | Late; draft of 19 categories exists, team edit and client approval pending | Ground Truth Bootstrap (Taxonomy Drafter), Ground Truth Store (taxonomy v1, approval record) |\n| D2 Locked test set | 22 Oct | Late; tool and labelling packs ready, labelling pending | Ground Truth Bootstrap (Split Builder, Labelling Pack Builder, Label Validator & Sealer), Ground Truth Store (sealed) |\n| D3 Prototype, Level 1 | 5 Nov | Built and checked on TRAIN; Level 1 waits for labels | Run Console (run, evaluate, compare-models, Acceptance Runner), Model Router (Model Registry, Provider Interface), Itemization Classifier (one call per note, grammar parser), Output Formatter, KPI Calculator. No agent or Web UI yet (ADR 0014) |\n| D4 Final tool, Level 2 | 3 Dec | Open | All containers including the full Web UI; <30 min for 1,500 rows |\n| D5 Methodology report | 3 Dec | Open | KPI Dashboard (Methodology Report Builder); KPI snapshots + run manifests make every number rerunnable |\n",
+      "content" : "# 1. Overview\n\n## Purpose\n\nPPG pays carriers against an estimated freight charge. When a carrier bills more, a free-text note explains the difference, and accountants read every note by hand. In 86% of the 1,347 sample rows the reason code is the catch-all \"other accessorials\", so the detail lives only in the note.\n\nThe **Freight Invoice Itemizer** reads the weekly Oracle TMS Excel export and returns an itemized table: one dispute row becomes one or more **charge items**, each with a category, an amount and the exact words it came from. Every row ends in one outcome:\n\n| Outcome | Meaning |\n|---|---|\n| **Verified** | Items add up to the disputed amount (within tolerance). Includes rows marked \"no charge stated\". |\n| **Discrepancy** | Items are clear but do not add up. Flagged for the accountant. |\n| **Review** | The tool is not confident. A person handles the row. |\n\nNon-negotiable product characteristics (scope §3), enforced as **invariants** in the common core:\n\n1. Every item shows the exact words it came from (verbatim evidence span).\n2. The tool never invents or edits an amount to make a row add up.\n3. A row that does not add up is flagged, never silently passed.\n\n## Scope boundary\n\nThe project changes only the **processing** step of the dispute lifecycle. Out of scope: how carriers write notes, any connection to Oracle TMS or accounting, pre-trip processing, and the payment decision, which stays with PPG accountants.\n\n> **Scope change (ADR 0007, ADR 0011).** The approved scope excludes a user interface. The team now includes a **Web UI** for upload, results, error review, review, adjudication and blind labelling. Scope §Approval requires changes to be agreed in writing, so this needs the client owner's written agreement.\n>\n> **Internal work.** Course and strategy-atlas work are internal team check-ins that the client owner does not need to approve.\n>\n> **Dataset (ADR 0013).** The project uses one anonymized open dataset. Notes may go to an external model, and they stay out of the public repo, poster and demos.\n\n## From the slides to C4\n\n| Slide 2 block | C4 container | Notes |\n|---|---|---|\n| UI | Web UI (plain HTML, thin Python server) + Run Console (CLI) | ADR 0007 and ADR 0011: upload, run, results, error review, review, adjudication, labelling, KPIs. The CLI stays as the pipeline owner and the D4 one-command path. |\n| Data Transformation and Check | Data Transformation & Check | Adds note fingerprinting. |\n| Router | Model Router | Confidentiality gate, fallback, cache, cost meter. |\n| API Provider | External LLM API Provider (external) + Local Model Runtime | Two providers behind one interface = exit path. |\n| Classificatier | Itemization Classifier | Evidence verifier and amount reconciler enforce invariants. |\n| Output Format | Output Formatter | Items sheet, row summary sheet, run info sheet. |\n| Human Reviewer System | Human Review System | Review service behind the Web UI; Excel workbook as offline fallback. |\n| KPI Calculator | KPI Calculator | See section 4. |\n| Daoardshb (Dashboard) | KPI View (Web UI) + KPI Dashboard | Same panel definitions; static HTML kept for D5 and offline reading. |\n| Training Algorithm | Training & Calibration Pipeline | Prompt / lexicon / threshold / calibration changes, not weight training. |\n| User | PPG Accountant, Operator, Labeler, Client Owner | Split by role and authority. |\n| *(new)* | Agent Tool Library & MCP Server | Custom tools for the itemization agent and analyst tools for Claude Code / the client (section 8). |\n| *(new)* | Guardrail Layer | Input, tool-call, output, action and privacy guards (section 8). |\n| *(new)* | Synthetic Data Generator | SYNTH and ADV sets with quality checks (section 9). |\n| *(new)* | Configuration Registry | The configurable layer (section 3). |\n| *(new)* | Version & Artifact Registry | Section 5. |\n| *(new)* | Ground Truth Store | Taxonomy (D1), locked test set (D2), TRAIN, VALIDATION and FRESH sets (ADR 0012). |\n| *(new)* | Ground Truth Bootstrap | Creates D1 and D2: profile, split, taxonomy draft, labelling packs, sealing. |\n| *(new)* | Telemetry & Episode Store | Three telemetry layers and closed cases. |\n\nThe Configuration Registry, Version & Artifact Registry, Ground Truth Store and Telemetry & Episode Store are the **common core** the atlas says every system needs before experience can compound: a logging schema, an evaluation interface, a version registry and a routing contract.\n\n## Deliverables mapping\n\n| Deliverable | Due | Status | Architecture elements |\n|---|---|---|---|\n| D1 Charge category list | 15 Oct | Late; draft of 19 categories exists, team edit and client approval pending | Ground Truth Bootstrap (Taxonomy Drafter), Ground Truth Store (taxonomy v1, approval record) |\n| D2 Locked test set | 22 Oct | Late; 200 labels drafted by Claude Opus and frozen as provisional, people's check pending (ADR 0015) | Ground Truth Bootstrap (Split Builder, Labelling Pack Builder, Label Validator & Sealer), Ground Truth Store (sealed) |\n| D3 Prototype, Level 1 | 5 Nov | Run on all rows. Level 1 measured against Opus-drafted labels, so provisional until people check them | Run Console (run, evaluate, compare-models, Acceptance Runner), Model Router (Model Registry, Provider Interface), Itemization Classifier (one call per note, grammar parser), Output Formatter, KPI Calculator. A local upload page (ADR 0016). No agent, and no hosted Web UI yet (ADR 0014) |\n| D4 Final tool, Level 2 | 3 Dec | Open | All containers including the full Web UI; <30 min for 1,500 rows |\n| D5 Methodology report | 3 Dec | Open | KPI Dashboard (Methodology Report Builder); KPI snapshots + run manifests make every number rerunnable |\n",
       "filename" : "01-overview.md",
       "format" : "Markdown",
       "order" : 1,
@@ -198,14 +220,16 @@
       "order" : 10,
       "title" : ""
     }, {
-      "content" : "# 11. Data contracts\n\nEvery stage reads and writes one of the shapes below. They are **common core**: no setting changes them, and changing one is a change to `GRAMMAR_VERSION` or to the code a run records in its manifest.\n\nThe code is in `src/itemizer/bootstrap/data.py`, `contracts.py` and `grammar.py`. `contracts/schemas/` holds the JSON Schemas, and a test fails if they drift from the code. Every example here is invented.\n\n## 11.1 Where each contract sits\n\n| Contract | Written by | Read by | Stored at |\n|---|---|---|---|\n| Input row (`DisputeRow`) | The TMS export | Everything | The export file, outside Git |\n| Note (`Note`) | `group_notes` | Split, labels, itemizer | Rebuilt from the export |\n| Split manifest | `gt split` | Every command that touches notes | `data/bootstrap/split_manifest.json` |\n| Gold label (`NoteLabel`, `GoldItem`) | People, through `gt import-labels` and `gt import-client` | KPI Calculator | `data/bootstrap/test_sealed.json` or `test_provisional.json` |\n| Answer (`Answer`) | A model | The parser | `data/cache/llm/<model>/` |\n| Note result (`NoteResult`) | Itemizer | Row outcomes, workbook, KPI Calculator | `data/runs/<run_id>/note_results.json` |\n| Row result (`RowResult`) | Row outcomes | Workbook, KPI Calculator | `data/runs/<run_id>/row_results.json` |\n| Run manifest (`RunManifest`) | `itemizer run` | `evaluate`, `acceptance` | `data/runs/<run_id>/manifest.json` |\n| Workbook | `itemizer run` | Accountants | `data/runs/<run_id>/itemized.xlsx` |\n| KPI snapshot | `itemizer evaluate` | `acceptance d3` | `data/kpi/<run_id>_<milestone>.json` |\n\nEverything under `data/` is ignored by Git, because this repo is public. Only code, settings, prompts with offsets, and aggregates are tracked.\n\n## 11.2 Input\n\nAn export needs these columns, and a missing one stops the command.\n\n| Field | Column | Notes |\n|---|---|---|\n| `shipment` | `SHIPMENT_GID` | Shown without the constant `PPGTM.` prefix |\n| `invoice` | `Carrier Invoice` | |\n| `carrier` | `Carrier` | |\n| `event_date` | `Event Date` | |\n| `estimated` | `Shipment Amount` | |\n| `billed` | `Invoice Amount` | |\n| `disputed` | `Delta` | Read as cents, in `Decimal` |\n| `status` | `Dispute Status` | |\n| `reason` | `Reason Code` | |\n| `note` | `Descritipion` | The source file spells it this way |\n| flags | `Invoice Dups Removed` | Gives `repeated_invoice`. `empty_note` and `non_positive_delta` come from the row itself |\n\n`row_id` is `R` plus the export row number, because no ID column identifies a row. A note's `fingerprint` is the SHA-256 of its normalized text, and `note_id` is `n_` plus its first 8 characters. Rows sharing a fingerprint share one model call.\n\n## 11.3 The answer: the controlled grammar\n\nA model's answer is exactly this, with no other text:\n\n```\nAnswer := {\"items\": [Item, ...], \"no_charge_stated\": bool, \"unsure\": bool, \"reason_code\": ReasonCode}\nItem   := {\"category\": <code in the approved list>, \"amount\": \"<digits>.<2 digits>\",\n           \"evidence_text\": <text copied exactly from the note>,\n           \"line_type\": \"charge\" | \"tax\" | \"already_paid\",\n           \"derivation\": \"stated\" | \"rate_x_quantity\",\n           \"basis\": \"named_in_note\" | \"inferred_from_context\" | \"no_description\"}\nReasonCode := \"none\" | \"no_amount_stated\" | \"amount_unclear\" | \"charge_unclear\" | \"conflicting_amounts\" | \"instruction_in_note\"\n```\n\nTwo layers enforce it: the provider receives the grammar as a JSON Schema, and one parser checks every answer whichever model wrote it. A rejected answer is retried once with its violation codes and then goes to Review. It is never repaired.\n\n| Violation | Meaning |\n|---|---|\n| `not_json`, `wrong_shape` | Not one object of exactly this shape |\n| `bad_amount` | The amount is not a string of digits, a point and two digits |\n| `unknown_category`, `bad_line_type`, `bad_derivation`, `bad_basis`, `bad_reason_code` | Outside a closed list |\n| `too_many_items` | More than 12 items |\n| `flag_with_items` | `no_charge_stated` is true and items exist |\n| `empty_answer` | No items, and neither flag is set |\n| `evidence_not_verbatim`, `amount_not_in_evidence`, `product_mismatch` | Fails the same evidence checks that labels pass |\n\nA model writes no prose anywhere. The workbook's `ai_reason` column comes from fixed sentences, so an explanation can never hold an invented amount.\n\n## 11.4 Note and row results\n\nA `NoteResult` has `status` `ok` or `review`. Its `review_reason` is set exactly when the status is `review`, and a note in Review or stating no charge carries no items.\n\n| `review_reason` | Cause |\n|---|---|\n| `grammar_failed` | Two answers failed the grammar |\n| `evidence_failed` | Two answers failed, and the last failed only on evidence rules |\n| `model_unsure` | The model answered `unsure`, and its items are dropped |\n| `refused` | The model declined, or the scan decision left the note out of the send |\n| `provider_unavailable` | The call failed. Not cached, so a repeat run tries again |\n| `budget_exhausted` | The run's money or time limit was reached before this note started |\n\nA `RowResult` gets one outcome, by the first rule that fits. `difference` is `disputed − (items_total − already_paid_total)`, and amounts are never changed.\n\n| Order | Condition | `outcome` | `outcome_reason` |\n|---|---|---|---|\n| 1 | Blank note | `no_charge_stated` | `empty_note` |\n| 2 | Note in Review | `review` | The note's `review_reason` |\n| 3 | The note states no charge | `no_charge_stated`, or `review` under the setting | `no_charge_in_note` |\n| 4 | The difference is beyond `reconcile.abs_tolerance_usd` | `discrepancy` | `does_not_add_up` |\n| 5 | It adds up and the invoice is repeated, under `flag_discrepancy` | `discrepancy` | `repeated_invoice` |\n| 6 | Otherwise | `verified` | `adds_up` |\n\nThe totals are empty, never 0, for rows that never reached reconciliation.\n\n## 11.5 The workbook\n\n| Sheet | One line per | Columns |\n|---|---|---|\n| `Items` | Charge on a row | `row_id`, `item`, `category`, `amount`, `evidence`, `outcome`, `ai_reason` |\n| `Row Summary` | Row | `row_id`, `shipment`, `carrier_invoice`, `carrier`, `status`, `reason_code`, `disputed`, `items_total`, `already_paid`, `difference`, `outcome`, `outcome_reason`, `repeated`, `note` |\n| `Largest` | Shipment, largest dispute first | `rank`, `shipment`, `rows`, `largest_dispute`, `total_on_rows`, `repeated_rows`, `share_of_total`, `cumulative_share`, `outcome`, `main_category` |\n| `Run Info` | Setting | `key`, `value` |\n| `Categories` | Category | `code`, `name`, `definition` |\n\nIdentical inputs give a byte-identical file. So `Run Info` holds only what a rerun repeats, and never a clock, a cost or a count of cached answers.\n\n## 11.6 The run manifest\n\nA run's folder is named by a hash of everything its numbers depend on: `dataset_sha256`, `set_name`, `limit`, `taxonomy_sha256`, `prompt_sha256`, `fewshot_sha256`, `grammar_version`, `model` (the full registry entry, which names a key's variable and never holds the key), `config_sha256`, `code_sha`, `code_dirty` and `split_sha256`. `run_id` is `run_` plus the first 16 hex characters of the SHA-256 of its canonical JSON. A folder whose manifest no longer matches its id is refused.\n\n## 11.7 KPI snapshot\n\n`itemizer evaluate` writes aggregates only, with no note text, items or row ids. Coverage comes from the run on all rows, and accuracy from TEST on covered notes, weighted back to the real mix. Each condition has `value`, `target`, `met`, `ci_low`, `ci_high`, `n` and `interval_contains_target`. A level passes when every measured value reaches its target and invariant violations are 0, and results say whether the labels are `provisional` or `sealed`. Metric definitions are in [doc 4](04-kpi-calculator.md).\n\n## 11.8 How to test another model\n\n**A model on a known API takes one entry and no code.**\n\n1. Add an entry to `config/models.yaml`:\n\n   ```yaml\n   my-new-model:\n     provider: anthropic           # anthropic | ollama | openai_compatible\n     model: the-provider-model-id\n     api_key_env: CLAUDE_API_KEY   # the name of the variable, never the key\n     effort: medium\n     refusal_fallback: false\n     input_usd_per_mtok: \"2.00\"\n     output_usd_per_mtok: \"10.00\"\n     cache_read_usd_per_mtok: \"0.20\"\n     cache_write_usd_per_mtok: \"2.50\"\n   ```\n\n2. Check it is listed and its key is found: `itemizer models`.\n3. Compare it with the current model on the same notes:\n\n   ```bash\n   itemizer compare-models --models claude-opus-5-5,my-new-model --set train --limit 30\n   ```\n\n   This prints a table and writes `data/compare/`: valid-first-try rate, retries, Review, Verified and Discrepancy shares, agreement with the first model, cost, latency, and projected cost and minutes for all notes. A repeat comparison uses the cache, so it makes no new calls.\n4. Agreement is not accuracy. Choose a model on labelled VALIDATION notes. TEST never chooses between candidates, and the command refuses it.\n5. Use it: `itemizer run --model my-new-model`, or make it the `default` in the registry.\n\n**A new API family takes one adapter and one line.** Add a class to `src/itemizer/providers.py` with `complete(system, user, schema) -> Completion` and a static `wire_sample()`, then add it to `ADAPTERS`. The shared contract test runs against it with no new test code. The grammar goes through the same parser, so a model with weak schema support shows up as a low valid-first-try rate and not as bad data.\n\nThe Ollama and OpenAI-compatible adapters have only been tested against recorded reply shapes, so try a few notes first.\n",
+      "content" : "# 11. Data contracts\n\nEvery stage reads and writes one of the shapes below. They are **common core**: no setting changes them, and changing one is a change to `GRAMMAR_VERSION` or to the code a run records in its manifest.\n\nThe code is in `src/itemizer/bootstrap/data.py`, `contracts.py` and `grammar.py`. `contracts/schemas/` holds the JSON Schemas, and a test fails if they drift from the code. Every example here is invented.\n\n## 11.1 Where each contract sits\n\n| Contract | Written by | Read by | Stored at |\n|---|---|---|---|\n| Input row (`DisputeRow`) | The TMS export | Everything | The export file, outside Git |\n| Note (`Note`) | `group_notes` | Split, labels, itemizer | Rebuilt from the export |\n| Split manifest | `gt split` | Every command that touches notes | `data/bootstrap/split_manifest.json` |\n| Gold label (`NoteLabel`, `GoldItem`) | People, through `gt import-labels` and `gt import-client` | KPI Calculator | `data/bootstrap/test_sealed.json` or `test_provisional.json` |\n| Answer (`Answer`) | A model | The parser | `data/cache/llm/<model>/` |\n| Note result (`NoteResult`) | Itemizer | Row outcomes, workbook, KPI Calculator | `data/runs/<run_id>/note_results.json` |\n| Row result (`RowResult`) | Row outcomes | Workbook, KPI Calculator | `data/runs/<run_id>/row_results.json` |\n| Run manifest (`RunManifest`) | `itemizer run` | `evaluate`, `acceptance` | `data/runs/<run_id>/manifest.json` |\n| Workbook | `itemizer run` | Accountants | `data/runs/<run_id>/itemized.xlsx` |\n| KPI snapshot | `itemizer evaluate` | `acceptance d3` | `data/kpi/<run_id>_<milestone>.json` |\n| Uploaded file | The local page | `itemizer run`, through the page | `data/uploads/<sha256>.xlsx` |\n\nEverything under `data/` is ignored by Git, because this repo is public. Only code, settings, prompts with offsets, and aggregates are tracked.\n\n## 11.2 Input\n\nAn export needs these columns, and a missing one stops the command.\n\n| Field | Column | Notes |\n|---|---|---|\n| `shipment` | `SHIPMENT_GID` | Shown without the constant `PPGTM.` prefix |\n| `invoice` | `Carrier Invoice` | |\n| `carrier` | `Carrier` | |\n| `event_date` | `Event Date` | |\n| `estimated` | `Shipment Amount` | |\n| `billed` | `Invoice Amount` | |\n| `disputed` | `Delta` | Read as cents, in `Decimal` |\n| `status` | `Dispute Status` | |\n| `reason` | `Reason Code` | |\n| `note` | `Descritipion` | The source file spells it this way |\n| flags | `Invoice Dups Removed` | Gives `repeated_invoice`. `empty_note` and `non_positive_delta` come from the row itself |\n\n`row_id` is `R` plus the export row number, because no ID column identifies a row. A note's `fingerprint` is the SHA-256 of its normalized text, and `note_id` is `n_` plus its first 8 characters. Rows sharing a fingerprint share one model call.\n\nA gold label records where it came from in `source`: `human`, `model_suggestion_confirmed` (TRAIN), `model_draft` (ADR 0015), `person_checked` or `person_corrected`. A `model_draft` cannot be sealed.\n\n## 11.3 The answer: the controlled grammar\n\nA model's answer is exactly this, with no other text:\n\n```\nAnswer := {\"items\": [Item, ...], \"no_charge_stated\": bool, \"unsure\": bool, \"reason_code\": ReasonCode}\nItem   := {\"category\": <code in the approved list>, \"amount\": \"<digits>.<2 digits>\",\n           \"evidence_text\": <text copied exactly from the note>,\n           \"line_type\": \"charge\" | \"tax\" | \"already_paid\",\n           \"derivation\": \"stated\" | \"rate_x_quantity\",\n           \"basis\": \"named_in_note\" | \"inferred_from_context\" | \"no_description\"}\nReasonCode := \"none\" | \"no_amount_stated\" | \"amount_unclear\" | \"charge_unclear\" | \"conflicting_amounts\" | \"instruction_in_note\"\n```\n\nTwo layers enforce it: the provider receives the grammar as a JSON Schema, and one parser checks every answer whichever model wrote it. A rejected answer is retried once with its violation codes and then goes to Review. It is never repaired.\n\n| Violation | Meaning |\n|---|---|\n| `not_json`, `wrong_shape` | Not one object of exactly this shape |\n| `bad_amount` | The amount is not a string of digits, a point and two digits |\n| `unknown_category`, `bad_line_type`, `bad_derivation`, `bad_basis`, `bad_reason_code` | Outside a closed list |\n| `too_many_items` | More than 12 items |\n| `flag_with_items` | `no_charge_stated` is true and items exist |\n| `empty_answer` | No items, and neither flag is set |\n| `evidence_not_verbatim`, `amount_not_in_evidence`, `product_mismatch` | Fails the same evidence checks that labels pass |\n\nA model writes no prose anywhere. The workbook's `ai_reason` column comes from fixed sentences, so an explanation can never hold an invented amount.\n\n## 11.4 Note and row results\n\nA `NoteResult` has `status` `ok` or `review`. Its `review_reason` is set exactly when the status is `review`, and a note in Review or stating no charge carries no items.\n\n| `review_reason` | Cause |\n|---|---|\n| `grammar_failed` | Two answers failed the grammar |\n| `evidence_failed` | Two answers failed, and the last failed only on evidence rules |\n| `model_unsure` | The model answered `unsure`, and its items are dropped |\n| `refused` | The model declined, or the scan decision left the note out of the send |\n| `provider_unavailable` | The call failed. Not cached, so a repeat run tries again |\n| `budget_exhausted` | The run's money or time limit was reached before this note started |\n\nA `RowResult` gets one outcome, by the first rule that fits. `difference` is `disputed − (items_total − already_paid_total)`, and amounts are never changed.\n\n| Order | Condition | `outcome` | `outcome_reason` |\n|---|---|---|---|\n| 1 | Blank note | `no_charge_stated` | `empty_note` |\n| 2 | Note in Review | `review` | The note's `review_reason` |\n| 3 | The note states no charge | `no_charge_stated`, or `review` under the setting | `no_charge_in_note` |\n| 4 | The difference is beyond `reconcile.abs_tolerance_usd` | `discrepancy` | `does_not_add_up` |\n| 5 | It adds up and the invoice is repeated, under `flag_discrepancy` | `discrepancy` | `repeated_invoice` |\n| 6 | Otherwise | `verified` | `adds_up` |\n\nThe totals are empty, never 0, for rows that never reached reconciliation.\n\n## 11.5 The workbook\n\n| Sheet | One line per | Columns |\n|---|---|---|\n| `Items` | Charge on a row | `row_id`, `item`, `category`, `amount`, `evidence`, `outcome`, `ai_reason` |\n| `Row Summary` | Row | `row_id`, `shipment`, `carrier_invoice`, `carrier`, `status`, `reason_code`, `disputed`, `items_total`, `already_paid`, `difference`, `outcome`, `outcome_reason`, `repeated`, `note` |\n| `Largest` | Shipment, largest dispute first | `rank`, `shipment`, `rows`, `largest_dispute`, `total_on_rows`, `repeated_rows`, `share_of_total`, `cumulative_share`, `outcome`, `main_category` |\n| `Run Info` | Setting | `key`, `value` |\n| `Categories` | Category | `code`, `name`, `definition` |\n\nIdentical inputs give a byte-identical file. So `Run Info` holds only what a rerun repeats, and never a clock, a cost or a count of cached answers.\n\n## 11.6 The run manifest\n\nA run's folder is named by a hash of everything its numbers depend on: `dataset_sha256`, `set_name`, `limit`, `taxonomy_sha256`, `prompt_sha256`, `fewshot_sha256`, `grammar_version`, `model` (the full registry entry, which names a key's variable and never holds the key), `config_sha256`, `code_sha` and `split_sha256`. `run_id` is `run_` plus the first 16 hex characters of the SHA-256 of its canonical JSON. A folder whose manifest no longer matches its id is refused.\n\n`code_commit` and `code_dirty` are recorded too, but are not in the id, because a commit that touches nothing else changes no answer. `config_sha256` covers the settings that decide results and the notes the scan decision keeps back. It leaves out `budget` and `runtime`, so lowering either keeps a run's identity.\n\n## 11.7 KPI snapshot\n\n`itemizer evaluate` writes aggregates only, with no note text, items or row ids. Coverage comes from the run on all rows, and accuracy from TEST on covered notes, weighted back to the real mix. Each condition has `value`, `target`, `met`, `ci_low`, `ci_high`, `n` and `interval_contains_target`. A level passes when every measured value reaches its target and invariant violations are 0, and results say whether the labels are `provisional` or `sealed`. A level whose work is not built reports `work_not_built`, whatever its numbers. Beside coverage, the snapshot reports rows and dollars `accepted_without_reading`, and accuracy on labels a person has checked. Metric definitions are in [doc 4](04-kpi-calculator.md).\n\nA score belongs to its run. `evaluate` refuses, with nothing charged, a run whose category list, worked examples, prompt, grammar or result-deciding settings changed after it ran, a run with notes that got no answer, and rows that do not follow from its note results. Each milestone in `kpi.milestones` has a TEST budget. A charge follows what was scored: the answers, the prompt, the category list and the result-deciding settings. Scoring the same again is free, whatever the run id, and different answers under one run id count as a new run. `--extra-peek <reason>` spends past the budget on purpose, is logged, and is flagged on the status page.\n\n## 11.8 How to test another model\n\n**A model on a known API takes one entry and no code.**\n\n1. Add an entry to `config/models.yaml`:\n\n   ```yaml\n   my-new-model:\n     provider: anthropic           # anthropic | ollama | openai_compatible\n     model: the-provider-model-id\n     api_key_env: CLAUDE_API_KEY   # the name of the variable, never the key\n     effort: medium\n     # temperature: null        # for a model that refuses one\n     refusal_fallback: false\n     input_usd_per_mtok: \"2.00\"\n     output_usd_per_mtok: \"10.00\"\n     cache_read_usd_per_mtok: \"0.20\"\n     cache_write_usd_per_mtok: \"2.50\"\n   ```\n\n2. Check it is listed and its key is found: `itemizer models`.\n3. Compare it with the current model on the same notes:\n\n   ```bash\n   itemizer compare-models --models claude-opus-5-5,my-new-model --set train --limit 30\n   ```\n\n   This prints a table and writes `data/compare/`: valid-first-try rate, retries, Review, Verified and Discrepancy shares, agreement with the first model, cost, latency, and projected cost and minutes for all notes. A repeat comparison uses the cache, so it makes no new calls, and its costs are those from when each answer was first made.\n4. Agreement is not accuracy. Choose a model on labelled VALIDATION notes. TEST never chooses between candidates, and the command refuses it.\n5. Use it: `itemizer run --model my-new-model`, or make it the `default` in the registry.\n\n**A new API family takes one adapter and one line.** Add a class to `src/itemizer/providers.py` with `complete(system, user, schema) -> Completion` and a static `wire_sample()`, then add it to `ADAPTERS`. The shared contract test runs against it with no new test code. The grammar goes through the same parser, so a model with weak schema support shows up as a low valid-first-try rate and not as bad data.\n\nA server may refuse a setting: Kimi K3 only accepts its default temperature, so its entry sets `temperature: null`, and that needs no code. The OpenAI-compatible adapter has run against Moonshot. The Ollama adapter has only been tested against recorded reply shapes, so try a few notes first.\n",
       "filename" : "11-data-contracts.md",
       "format" : "Markdown",
       "order" : 11,
       "title" : ""
     } ]
   },
-  "id" : 0,
+  "id" : 1,
+  "lastModifiedAgent" : "structurizr-ui",
+  "lastModifiedDate" : "2026-11-06T00:33:03Z",
   "model" : {
     "deploymentNodes" : [ {
       "children" : [ {
@@ -218,7 +242,7 @@
           "id" : "481",
           "name" : "TLS endpoint",
           "properties" : {
-            "structurizr.dsl.identifier" : "7360cf21-c123-471c-b56e-cfe48cd2f257"
+            "structurizr.dsl.identifier" : "ed284d9c-bad2-42d9-b7b5-46a43bd8e4fc"
           },
           "tags" : "Element,Infrastructure Node",
           "technology" : "Caddy"
@@ -226,18 +250,19 @@
         "instances" : "1",
         "name" : "Reverse proxy",
         "properties" : {
-          "structurizr.dsl.identifier" : "ab90fb27-696f-4393-be9f-fc5a4be100bc"
+          "structurizr.dsl.identifier" : "bfc3e547-80c3-41a6-8346-347fd2ba8500"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "Caddy"
       }, {
         "containerInstances" : [ {
           "containerId" : "10",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "483",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "a49c72ec-6c2c-46d2-bbe9-f0407a24682b"
+            "structurizr.dsl.identifier" : "e2a1ac6c-386d-4756-9fe5-bf4819331bcc"
           },
           "relationships" : [ {
             "description" : "Launches 'itemizer run' as a background job; polls status",
@@ -290,18 +315,19 @@
         "instances" : "1",
         "name" : "UI server",
         "properties" : {
-          "structurizr.dsl.identifier" : "479987b2-94da-481d-a541-de883c51c802"
+          "structurizr.dsl.identifier" : "4a053159-2f92-4201-ae6a-a7324e85d163"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "FastAPI, Uvicorn"
       }, {
         "containerInstances" : [ {
           "containerId" : "23",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "485",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "814fdc74-dc65-45db-a8e9-bed57857ac4a"
+            "structurizr.dsl.identifier" : "f4d8ac90-4f89-4b56-a203-a3ab22a9833a"
           },
           "relationships" : [ {
             "description" : "Starts ingest of the export",
@@ -355,11 +381,12 @@
           "tags" : "Container Instance"
         }, {
           "containerId" : "29",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "487",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "8cbe0523-c4e9-4c9b-81dc-68a7234c8e76"
+            "structurizr.dsl.identifier" : "4a30481f-0e16-4995-b1ca-678b11daf136"
           },
           "relationships" : [ {
             "description" : "Hands over deduplicated notes",
@@ -389,11 +416,12 @@
           "tags" : "Container Instance"
         }, {
           "containerId" : "35",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "490",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "26ff7678-dfeb-4250-bb44-9a21c7bcddae"
+            "structurizr.dsl.identifier" : "d22d9c06-0985-4887-8d47-7e6fcc14c2ae"
           },
           "relationships" : [ {
             "description" : "Model turn (tool call or final)",
@@ -431,11 +459,12 @@
           "tags" : "Container Instance"
         }, {
           "containerId" : "46",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "491",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "27508e84-fce8-407e-ad2a-4215627b7737"
+            "structurizr.dsl.identifier" : "601c6c90-7577-4871-9948-ea3d44e1ff81"
           },
           "relationships" : [ {
             "description" : "Requests structured itemization per note",
@@ -489,11 +518,12 @@
           "tags" : "Container Instance"
         }, {
           "containerId" : "56",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "496",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "43ed58e5-05bf-4619-952d-a7a62ce5d6f5"
+            "structurizr.dsl.identifier" : "e4cd0d9f-2478-45e7-805c-369689528833"
           },
           "relationships" : [ {
             "description" : "Registers the output workbook hash",
@@ -505,11 +535,12 @@
           "tags" : "Container Instance"
         }, {
           "containerId" : "57",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "499",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "fa7266bb-e274-4de9-b7a9-637c6848df3d"
+            "structurizr.dsl.identifier" : "9c7703d7-7cb1-4458-868f-641c6af94411"
           },
           "relationships" : [ {
             "description" : "Reads predictions and run manifests",
@@ -539,11 +570,12 @@
           "tags" : "Container Instance"
         }, {
           "containerId" : "64",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "502",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "6fc1969d-d061-4c6b-95f0-7734d2f50add"
+            "structurizr.dsl.identifier" : "7dc2c489-d189-4752-af27-b4a37a51bd81"
           },
           "relationships" : [ {
             "description" : "Returns VALIDATION scores to the promotion gate",
@@ -597,11 +629,12 @@
           "tags" : "Container Instance"
         }, {
           "containerId" : "80",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "504",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "878cd59e-477c-4a73-a35a-460cdd834c79"
+            "structurizr.dsl.identifier" : "559468dd-189b-47a0-a885-030886f9e9a4"
           },
           "relationships" : [ {
             "description" : "Replays notes through current and candidate builds",
@@ -643,11 +676,12 @@
           "tags" : "Container Instance"
         }, {
           "containerId" : "77",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "509",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "5a860722-01c6-4447-a5af-152de5a26914"
+            "structurizr.dsl.identifier" : "4d1f95e3-8cf4-4210-820e-353ff8b72c5e"
           },
           "relationships" : [ {
             "description" : "Reads KPI snapshots, manifests and the split manifest",
@@ -659,11 +693,12 @@
           "tags" : "Container Instance"
         }, {
           "containerId" : "88",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "511",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "b9d43a0f-5f99-4c6b-8062-74bff63ae162"
+            "structurizr.dsl.identifier" : "bfd1f78d-8bb3-40b4-afdc-a0aba6cb2fb7"
           },
           "relationships" : [ {
             "description" : "Delegates",
@@ -705,11 +740,12 @@
           "tags" : "Container Instance"
         }, {
           "containerId" : "99",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "515",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "cf893b33-dc38-4518-800e-111d00afd112"
+            "structurizr.dsl.identifier" : "731715d2-3e0c-4dc8-bebd-be5e55be2448"
           },
           "relationships" : [ {
             "description" : "Pre-checks model-bound payloads",
@@ -745,11 +781,12 @@
           "tags" : "Container Instance"
         }, {
           "containerId" : "106",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "522",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "b6610e84-cf7d-44fe-8f14-92b49863df08"
+            "structurizr.dsl.identifier" : "1d568ed7-1f94-48aa-bb73-5cd00ee390db"
           },
           "relationships" : [ {
             "description" : "Optional template paraphrase",
@@ -773,11 +810,12 @@
           "tags" : "Container Instance"
         }, {
           "containerId" : "118",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "524",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "eaa0acc3-fcc0-4b8c-9bdc-ad704a171378"
+            "structurizr.dsl.identifier" : "830c2757-3e88-44ac-9b91-95dcfffecbce"
           },
           "relationships" : [ {
             "description" : "Seals TEST; registers labels, split manifest and approved taxonomy",
@@ -801,18 +839,19 @@
         "instances" : "1",
         "name" : "Python virtual environment",
         "properties" : {
-          "structurizr.dsl.identifier" : "33059bd0-29df-4bf7-b182-fdf7e8984178"
+          "structurizr.dsl.identifier" : "faf2c4a4-ae0e-4666-9c45-d43dc2c41f99"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "Python 3.12"
       }, {
         "containerInstances" : [ {
           "containerId" : "45",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "526",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "933d55f2-9a36-4cd4-8178-d1f8810684fb"
+            "structurizr.dsl.identifier" : "a1eb53f8-be34-414c-b840-b8d884beff23"
           },
           "tags" : "Container Instance"
         } ],
@@ -821,36 +860,39 @@
         "instances" : "1",
         "name" : "Ollama service",
         "properties" : {
-          "structurizr.dsl.identifier" : "670d2fa0-e189-42ac-be7e-47065619f975"
+          "structurizr.dsl.identifier" : "43b01915-8f2e-4f27-9463-89e9d8a413b4"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "Ollama"
       }, {
         "containerInstances" : [ {
           "containerId" : "116",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "530",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "14a35de3-dd82-4c7b-b28c-6db90d0cd50b"
+            "structurizr.dsl.identifier" : "7f64a871-2126-4760-ad29-1d00d30f69e5"
           },
           "tags" : "Container Instance"
         }, {
           "containerId" : "117",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "542",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "16a1ddaf-b73c-4834-9d79-303887bd77b2"
+            "structurizr.dsl.identifier" : "a346e3f1-dcdf-45f2-9993-fff51c65dd31"
           },
           "tags" : "Container Instance"
         }, {
           "containerId" : "124",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "551",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "6035d542-b29f-48a3-8057-f1bb879c6fdb"
+            "structurizr.dsl.identifier" : "1a305b58-1d20-431c-8434-ca8ec5cd30e8"
           },
           "tags" : "Container Instance"
         } ],
@@ -860,18 +902,19 @@
         "instances" : "1",
         "name" : "Project data volume",
         "properties" : {
-          "structurizr.dsl.identifier" : "d1c8a820-242b-4e71-b508-92d1f3ba9929"
+          "structurizr.dsl.identifier" : "6d24a136-4359-45ac-825f-2a4d6441491e"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "Filesystem"
       }, {
         "containerInstances" : [ {
           "containerId" : "112",
+          "deploymentGroups" : [ "Default" ],
           "environment" : "Prototype",
           "id" : "562",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "98de3f22-bc23-43be-9bac-0d7a7257bd33"
+            "structurizr.dsl.identifier" : "773a802b-fa9c-4952-96d0-a1cea2cf7e7e"
           },
           "tags" : "Container Instance"
         } ],
@@ -881,7 +924,7 @@
         "instances" : "1",
         "name" : "Private Git repository",
         "properties" : {
-          "structurizr.dsl.identifier" : "2d5af9f3-e155-4064-a9e9-755aa1da8c24"
+          "structurizr.dsl.identifier" : "9f704629-a13c-4079-bdab-370dcdbeeae8"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "GitHub private"
@@ -892,7 +935,7 @@
       "instances" : "1",
       "name" : "Team-controlled server",
       "properties" : {
-        "structurizr.dsl.identifier" : "13437473-eef7-44a4-a64c-d2f28e278d74"
+        "structurizr.dsl.identifier" : "3f2962f9-9375-4761-abd6-9dcb2bb301d8"
       },
       "tags" : "Element,Deployment Node",
       "technology" : "Ubuntu 24.04"
@@ -903,14 +946,15 @@
       "instances" : "1",
       "name" : "LLM provider cloud",
       "properties" : {
-        "structurizr.dsl.identifier" : "20e3a2b3-2e26-4ca4-88db-17044c59d18d"
+        "structurizr.dsl.identifier" : "cffb6437-0590-4ca7-b25e-198e905746b1"
       },
       "softwareSystemInstances" : [ {
+        "deploymentGroups" : [ "Default" ],
         "environment" : "Prototype",
         "id" : "573",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "094bea55-b16b-4012-9f9d-4a9bde3584f3"
+          "structurizr.dsl.identifier" : "9491d2e6-3b7b-439f-8b74-21882795d2bc"
         },
         "softwareSystemId" : "6",
         "tags" : "Software System Instance"
@@ -4449,19 +4493,21 @@
   },
   "name" : "Freight Invoice Itemizer",
   "properties" : {
-    "structurizr.inspection.error" : "380",
     "structurizr.inspection.info" : "0",
     "structurizr.inspection.ignore" : "0",
+    "structurizr.inspection.error" : "380",
     "structurizr.inspection.warning" : "0"
   },
   "views" : {
     "componentViews" : [ {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "10",
       "description" : "Level 3 — upload, run, results, error review, review, adjudication, blind labelling, KPIs; no business logic in the UI.",
@@ -4669,11 +4715,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "23",
       "description" : "Level 3 — one command, one frozen manifest.",
@@ -4821,11 +4869,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "29",
       "description" : "Level 3 — ingest, validate, deduplicate, snapshot.",
@@ -4917,11 +4967,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "35",
       "description" : "Level 3 — control over models we do not own: routing, confidentiality gate, fallback, cache, cost.",
@@ -5041,11 +5093,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "46",
       "description" : "Level 3 — note to evidence-backed items to row outcome.",
@@ -5209,11 +5263,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "57",
       "description" : "Level 3 — capacity-bounded review, adjudication into four buckets, case closure.",
@@ -5323,11 +5379,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "64",
       "description" : "Level 3 — metrics from versioned inputs only, with weights, intervals and gates.",
@@ -5491,11 +5549,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "80",
       "description" : "Level 3 — closed loop: case to candidate to replay to promotion gate to published change.",
@@ -5619,11 +5679,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "112",
       "description" : "Level 3 — the configurable layer with limits, owners and a log.",
@@ -5659,11 +5721,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "88",
       "description" : "Level 3 — custom deterministic tools for the itemization agent and MCP analyst tools.",
@@ -5805,11 +5869,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "99",
       "description" : "Level 3 — input, tool-call, output, action and privacy guards.",
@@ -5903,11 +5969,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "118",
       "description" : "Level 3 — profile, split, taxonomy draft, blind labelling packs, sealing: how D1 and D2 are created.",
@@ -5983,11 +6051,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "containerId" : "106",
       "description" : "Level 3 — synthetic and adversarial data with fidelity, privacy, validity and utility checks.",
@@ -6047,6 +6117,9 @@
       } ]
     } ],
     "configuration" : {
+      "branding" : { },
+      "lastSavedView" : "Containers",
+      "metadataSymbols" : "SquareBrackets",
       "styles" : {
         "elements" : [ {
           "border" : "Dashed",
@@ -6108,298 +6181,774 @@
     },
     "containerViews" : [ {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : true,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "description" : "Level 2 — the slide-2 blocks plus the common-core stores that make runs comparable, versioned and reproducible.",
+      "dimensions" : {
+        "height" : 15613,
+        "width" : 6820
+      },
       "elements" : [ {
         "id" : "1",
-        "x" : 0,
-        "y" : 0
+        "x" : 3174,
+        "y" : 12068
       }, {
         "id" : "2",
-        "x" : 0,
-        "y" : 0
+        "x" : 3174,
+        "y" : 10668
       }, {
         "id" : "3",
-        "x" : 0,
-        "y" : 0
+        "x" : 199,
+        "y" : 13027
       }, {
         "id" : "4",
-        "x" : 0,
-        "y" : 0
+        "x" : 3174,
+        "y" : 11368
       }, {
         "id" : "6",
-        "x" : 0,
-        "y" : 0
+        "x" : 6149,
+        "y" : 143
       }, {
         "id" : "10",
-        "x" : 0,
-        "y" : 0
+        "x" : 899,
+        "y" : 9235
       }, {
         "id" : "23",
-        "x" : 0,
-        "y" : 0
+        "x" : 1649,
+        "y" : 4385
       }, {
         "id" : "29",
-        "x" : 0,
-        "y" : 0
+        "x" : 2399,
+        "y" : 6977
       }, {
         "id" : "35",
-        "x" : 0,
-        "y" : 0
+        "x" : 5399,
+        "y" : 2397
       }, {
         "id" : "45",
-        "x" : 0,
-        "y" : 0
+        "x" : 6149,
+        "y" : 4006
       }, {
         "id" : "46",
-        "x" : 0,
-        "y" : 0
+        "x" : 3149,
+        "y" : 2552
       }, {
         "id" : "56",
-        "x" : 0,
-        "y" : 0
+        "x" : 3899,
+        "y" : 3768
       }, {
         "id" : "57",
-        "x" : 0,
-        "y" : 0
+        "x" : 3899,
+        "y" : 9235
       }, {
         "id" : "64",
-        "x" : 0,
-        "y" : 0
+        "x" : 3149,
+        "y" : 6218
       }, {
         "id" : "77",
-        "x" : 0,
-        "y" : 0
+        "x" : 3899,
+        "y" : 7127
       }, {
         "id" : "80",
-        "x" : 0,
-        "y" : 0
+        "x" : 3899,
+        "y" : 6218
       }, {
         "id" : "88",
-        "x" : 0,
-        "y" : 0
+        "x" : 3899,
+        "y" : 2552
       }, {
         "id" : "99",
-        "x" : 0,
-        "y" : 0
+        "x" : 4649,
+        "y" : 2552
       }, {
         "id" : "106",
-        "x" : 0,
-        "y" : 0
+        "x" : 3899,
+        "y" : 8635
       }, {
         "id" : "112",
-        "x" : 0,
-        "y" : 0
+        "x" : 6149,
+        "y" : 2172
       }, {
         "id" : "116",
-        "x" : 0,
-        "y" : 0
+        "x" : 4649,
+        "y" : 5147
       }, {
         "id" : "117",
-        "x" : 0,
-        "y" : 0
+        "x" : 4649,
+        "y" : 7127
       }, {
         "id" : "118",
-        "x" : 0,
-        "y" : 0
+        "x" : 3899,
+        "y" : 8035
       }, {
         "id" : "124",
-        "x" : 0,
-        "y" : 0
+        "x" : 6149,
+        "y" : 6218
       } ],
       "externalSoftwareSystemBoundariesVisible" : false,
       "key" : "Containers",
       "name" : "Container View: Freight Invoice Itemizer",
       "order" : 2,
       "relationships" : [ {
-        "id" : "134"
+        "id" : "134",
+        "vertices" : [ {
+          "x" : 1649,
+          "y" : 10797
+        } ]
       }, {
         "id" : "135"
       }, {
-        "id" : "136"
+        "id" : "136",
+        "vertices" : [ {
+          "x" : 2849,
+          "y" : 11202
+        }, {
+          "x" : 1649,
+          "y" : 10443
+        } ]
       }, {
-        "id" : "137"
+        "id" : "137",
+        "vertices" : [ {
+          "x" : 1649,
+          "y" : 10443
+        } ]
       }, {
-        "id" : "138"
+        "id" : "138",
+        "vertices" : [ {
+          "x" : 1649,
+          "y" : 4910
+        } ]
       }, {
         "id" : "139"
       }, {
-        "id" : "140"
+        "id" : "140",
+        "vertices" : [ {
+          "x" : 1349,
+          "y" : 9160
+        }, {
+          "x" : 1649,
+          "y" : 8177
+        }, {
+          "x" : 2399,
+          "y" : 6827
+        }, {
+          "x" : 3149,
+          "y" : 5893
+        }, {
+          "x" : 3899,
+          "y" : 5556
+        } ]
       }, {
         "id" : "141"
       }, {
-        "id" : "142"
+        "id" : "142",
+        "vertices" : [ {
+          "x" : 3899,
+          "y" : 9835
+        }, {
+          "x" : 4349,
+          "y" : 9835
+        }, {
+          "x" : 5099,
+          "y" : 9793
+        }, {
+          "x" : 5849,
+          "y" : 9614
+        } ]
       }, {
-        "id" : "143"
+        "id" : "143",
+        "vertices" : [ {
+          "x" : 1349,
+          "y" : 7581
+        }, {
+          "x" : 1649,
+          "y" : 3893
+        }, {
+          "x" : 2620,
+          "y" : 706
+        }, {
+          "x" : 4878,
+          "y" : 706
+        }, {
+          "x" : 5849,
+          "y" : 1293
+        } ]
       }, {
-        "id" : "144"
+        "id" : "144",
+        "vertices" : [ {
+          "x" : 795,
+          "y" : 9085
+        }, {
+          "x" : 1649,
+          "y" : 4910
+        } ]
       }, {
-        "id" : "145"
+        "id" : "145",
+        "vertices" : [ {
+          "x" : 2399,
+          "y" : 3539
+        }, {
+          "x" : 3149,
+          "y" : 2402
+        }, {
+          "x" : 4120,
+          "y" : 1014
+        }, {
+          "x" : 4878,
+          "y" : 1014
+        }, {
+          "x" : 5849,
+          "y" : 1472
+        } ]
       }, {
-        "id" : "146"
+        "id" : "146",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 4602
+        } ]
       }, {
         "id" : "147"
       }, {
         "id" : "148"
       }, {
-        "id" : "149"
+        "id" : "149",
+        "vertices" : [ {
+          "x" : 2399,
+          "y" : 4293
+        } ]
       }, {
         "id" : "150"
       }, {
-        "id" : "151"
+        "id" : "151",
+        "vertices" : [ {
+          "x" : 2399,
+          "y" : 7427
+        } ]
       }, {
         "id" : "152"
       }, {
-        "id" : "153"
+        "id" : "153",
+        "vertices" : [ {
+          "x" : 3149,
+          "y" : 6068
+        } ]
       }, {
-        "id" : "154"
+        "id" : "154",
+        "vertices" : [ {
+          "x" : 3899,
+          "y" : 7577
+        }, {
+          "x" : 4349,
+          "y" : 7577
+        } ]
       }, {
-        "id" : "155"
+        "id" : "155",
+        "vertices" : [ {
+          "x" : 3899,
+          "y" : 9760
+        }, {
+          "x" : 4349,
+          "y" : 9760
+        }, {
+          "x" : 5099,
+          "y" : 9652
+        }, {
+          "x" : 5849,
+          "y" : 9368
+        } ]
       }, {
         "id" : "156"
       }, {
-        "id" : "157"
+        "id" : "157",
+        "vertices" : [ {
+          "x" : 3899,
+          "y" : 2472
+        }, {
+          "x" : 4349,
+          "y" : 2472
+        }, {
+          "x" : 5099,
+          "y" : 2552
+        } ]
       }, {
-        "id" : "158"
+        "id" : "158",
+        "vertices" : [ {
+          "x" : 4649,
+          "y" : 1552
+        }, {
+          "x" : 5849,
+          "y" : 1552
+        } ]
       }, {
         "id" : "159"
       }, {
-        "id" : "160"
+        "id" : "160",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 3347
+        } ]
       }, {
-        "id" : "161"
+        "id" : "161",
+        "vertices" : [ {
+          "x" : 3899,
+          "y" : 3235
+        }, {
+          "x" : 4349,
+          "y" : 3618
+        } ]
       }, {
         "id" : "162"
       }, {
-        "id" : "163"
+        "id" : "163",
+        "vertices" : [ {
+          "x" : 6149,
+          "y" : 522
+        } ]
       }, {
         "id" : "164"
       }, {
         "id" : "165"
       }, {
-        "id" : "166"
+        "id" : "166",
+        "vertices" : [ {
+          "x" : 5849,
+          "y" : 3231
+        } ]
       }, {
-        "id" : "167"
+        "id" : "167",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 4293
+        } ]
       }, {
-        "id" : "168"
+        "id" : "168",
+        "vertices" : [ {
+          "x" : 3599,
+          "y" : 12068
+        } ]
       }, {
-        "id" : "170"
+        "id" : "170",
+        "vertices" : [ {
+          "x" : 3599,
+          "y" : 11768
+        } ]
       }, {
-        "id" : "171"
+        "id" : "171",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 9085
+        } ]
       }, {
-        "id" : "172"
+        "id" : "172",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 9085
+        } ]
       }, {
-        "id" : "173"
+        "id" : "173",
+        "vertices" : [ {
+          "x" : 5849,
+          "y" : 8939
+        } ]
       }, {
-        "id" : "174"
+        "id" : "174",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 9085
+        }, {
+          "x" : 5099,
+          "y" : 7577
+        }, {
+          "x" : 5849,
+          "y" : 5156
+        } ]
       }, {
         "id" : "175"
       }, {
         "id" : "176"
       }, {
-        "id" : "177"
+        "id" : "177",
+        "vertices" : [ {
+          "x" : 3899,
+          "y" : 9685
+        }, {
+          "x" : 4349,
+          "y" : 9685
+        }, {
+          "x" : 5849,
+          "y" : 9131
+        } ]
       }, {
-        "id" : "178"
+        "id" : "178",
+        "vertices" : [ {
+          "x" : 3899,
+          "y" : 2402
+        }, {
+          "x" : 4649,
+          "y" : 2281
+        }, {
+          "x" : 5399,
+          "y" : 2168
+        }, {
+          "x" : 5849,
+          "y" : 2168
+        } ]
       }, {
         "id" : "179"
       }, {
-        "id" : "180"
+        "id" : "180",
+        "vertices" : [ {
+          "x" : 3749,
+          "y" : 6518
+        } ]
       }, {
-        "id" : "181"
+        "id" : "181",
+        "vertices" : [ {
+          "x" : 3599,
+          "y" : 10639
+        }, {
+          "x" : 3899,
+          "y" : 7885
+        } ]
       }, {
-        "id" : "182"
+        "id" : "182",
+        "vertices" : [ {
+          "x" : 795,
+          "y" : 13489
+        }, {
+          "x" : 1870,
+          "y" : 14139
+        }, {
+          "x" : 2628,
+          "y" : 14139
+        }, {
+          "x" : 3599,
+          "y" : 12618
+        }, {
+          "x" : 3899,
+          "y" : 7885
+        } ]
       }, {
         "id" : "183"
       }, {
         "id" : "184"
       }, {
-        "id" : "185"
+        "id" : "185",
+        "vertices" : [ {
+          "x" : 5099,
+          "y" : 5597
+        } ]
       }, {
-        "id" : "186"
+        "id" : "186",
+        "vertices" : [ {
+          "x" : 3749,
+          "y" : 6218
+        } ]
       }, {
-        "id" : "187"
+        "id" : "187",
+        "vertices" : [ {
+          "x" : 5099,
+          "y" : 6014
+        } ]
       }, {
         "id" : "188"
       }, {
-        "id" : "267"
+        "id" : "267",
+        "vertices" : [ {
+          "x" : 5099,
+          "y" : 2252
+        }, {
+          "x" : 4349,
+          "y" : 2172
+        }, {
+          "x" : 3899,
+          "y" : 2172
+        } ]
       }, {
-        "id" : "278"
+        "id" : "278",
+        "vertices" : [ {
+          "x" : 3749,
+          "y" : 2852
+        } ]
       }, {
-        "id" : "279"
+        "id" : "279",
+        "vertices" : [ {
+          "x" : 3899,
+          "y" : 2552
+        }, {
+          "x" : 4349,
+          "y" : 2552
+        } ]
       }, {
-        "id" : "280"
+        "id" : "280",
+        "vertices" : [ {
+          "x" : 5399,
+          "y" : 2847
+        }, {
+          "x" : 5849,
+          "y" : 2847
+        } ]
       }, {
-        "id" : "281"
+        "id" : "281",
+        "vertices" : [ {
+          "x" : 5849,
+          "y" : 3539
+        } ]
       }, {
-        "id" : "282"
+        "id" : "282",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 3618
+        } ]
       }, {
-        "id" : "283"
+        "id" : "283",
+        "vertices" : [ {
+          "x" : 4649,
+          "y" : 2402
+        }, {
+          "x" : 5399,
+          "y" : 2247
+        }, {
+          "x" : 5849,
+          "y" : 2247
+        } ]
       }, {
-        "id" : "284"
+        "id" : "284",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 3385
+        } ]
       }, {
-        "id" : "285"
+        "id" : "285",
+        "vertices" : [ {
+          "x" : 5399,
+          "y" : 3597
+        }, {
+          "x" : 5849,
+          "y" : 3847
+        } ]
       }, {
-        "id" : "286"
+        "id" : "286",
+        "vertices" : [ {
+          "x" : 795,
+          "y" : 7506
+        }, {
+          "x" : 1649,
+          "y" : 627
+        }, {
+          "x" : 1870,
+          "y" : 247
+        }, {
+          "x" : 2628,
+          "y" : 247
+        } ]
       }, {
-        "id" : "287"
+        "id" : "287",
+        "vertices" : [ {
+          "x" : 3599,
+          "y" : 10639
+        }, {
+          "x" : 3899,
+          "y" : 3618
+        } ]
       }, {
-        "id" : "288"
+        "id" : "288",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 8485
+        } ]
       }, {
-        "id" : "289"
+        "id" : "289",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 8485
+        } ]
       }, {
-        "id" : "290"
+        "id" : "290",
+        "vertices" : [ {
+          "x" : 1870,
+          "y" : 12922
+        }, {
+          "x" : 2628,
+          "y" : 12922
+        }, {
+          "x" : 3599,
+          "y" : 12618
+        }, {
+          "x" : 3899,
+          "y" : 9085
+        } ]
       }, {
-        "id" : "291"
+        "id" : "291",
+        "vertices" : [ {
+          "x" : 3899,
+          "y" : 8485
+        } ]
       }, {
-        "id" : "302"
+        "id" : "302",
+        "vertices" : [ {
+          "x" : 4499,
+          "y" : 2552
+        } ]
       }, {
-        "id" : "321"
+        "id" : "321",
+        "vertices" : [ {
+          "x" : 3749,
+          "y" : 2552
+        } ]
       }, {
-        "id" : "333"
+        "id" : "333",
+        "vertices" : [ {
+          "x" : 4499,
+          "y" : 2852
+        } ]
       }, {
-        "id" : "337"
+        "id" : "337",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 2252
+        }, {
+          "x" : 3899,
+          "y" : 2252
+        } ]
       }, {
         "id" : "346"
       }, {
-        "id" : "364"
+        "id" : "364",
+        "vertices" : [ {
+          "x" : 5099,
+          "y" : 7577
+        } ]
       }, {
-        "id" : "368"
+        "id" : "368",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 4218
+        } ]
       }, {
-        "id" : "437"
+        "id" : "437",
+        "vertices" : [ {
+          "x" : 795,
+          "y" : 13889
+        }, {
+          "x" : 1870,
+          "y" : 14747
+        }, {
+          "x" : 2628,
+          "y" : 14747
+        }, {
+          "x" : 3599,
+          "y" : 12618
+        }, {
+          "x" : 3899,
+          "y" : 6977
+        } ]
       }, {
-        "id" : "445"
+        "id" : "445",
+        "vertices" : [ {
+          "x" : 795,
+          "y" : 14393
+        }, {
+          "x" : 1870,
+          "y" : 15356
+        }, {
+          "x" : 4878,
+          "y" : 15356
+        }, {
+          "x" : 5849,
+          "y" : 6652
+        }, {
+          "x" : 6149,
+          "y" : 3856
+        } ]
       }, {
-        "id" : "450"
+        "id" : "450",
+        "vertices" : [ {
+          "x" : 1870,
+          "y" : 13531
+        }, {
+          "x" : 2628,
+          "y" : 13531
+        }, {
+          "x" : 3599,
+          "y" : 12618
+        }, {
+          "x" : 3899,
+          "y" : 8485
+        } ]
       }, {
-        "id" : "455"
+        "id" : "455",
+        "vertices" : [ {
+          "x" : 4349,
+          "y" : 7577
+        }, {
+          "x" : 4649,
+          "y" : 2402
+        }, {
+          "x" : 6149,
+          "y" : 522
+        } ]
       }, {
-        "id" : "457"
+        "id" : "457",
+        "vertices" : [ {
+          "x" : 3899,
+          "y" : 8635
+        } ]
       }, {
-        "id" : "460"
+        "id" : "460",
+        "vertices" : [ {
+          "x" : 3899,
+          "y" : 8635
+        }, {
+          "x" : 3599,
+          "y" : 11368
+        } ]
       }, {
-        "id" : "463"
+        "id" : "463",
+        "vertices" : [ {
+          "x" : 3599,
+          "y" : 11068
+        } ]
       }, {
-        "id" : "466"
+        "id" : "466",
+        "vertices" : [ {
+          "x" : 3599,
+          "y" : 10489
+        } ]
       }, {
         "id" : "468"
       }, {
         "id" : "472"
       }, {
-        "id" : "478"
+        "id" : "478",
+        "vertices" : [ {
+          "x" : 1649,
+          "y" : 4235
+        }, {
+          "x" : 3149,
+          "y" : 2402
+        }, {
+          "x" : 3599,
+          "y" : 2402
+        } ]
       } ],
       "softwareSystemId" : "9"
     } ],
     "deploymentViews" : [ {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "description" : "Everything runs on team-controlled hardware; only the optional external API leaves it.",
       "elements" : [ {
@@ -6664,11 +7213,13 @@
     } ],
     "dynamicViews" : [ {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "description" : "One note through the bounded itemization agent.",
       "elementId" : "46",
@@ -6798,11 +7349,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "description" : "Weekly run: export uploaded in the UI, itemized results reviewed, KPIs scored.",
       "elementId" : "9",
@@ -6947,11 +7500,13 @@
       } ]
     }, {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "description" : "Atlas closed loop: intervention -> adjudication -> replay -> boundary update -> version tag.",
       "elementId" : "9",
@@ -7050,11 +7605,13 @@
     } ],
     "systemContextViews" : [ {
       "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
+        "applied" : false,
+        "edgeSeparation" : 0,
+        "implementation" : "Graphviz",
+        "nodeSeparation" : 300,
         "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
+        "rankSeparation" : 300,
+        "vertices" : false
       },
       "description" : "Level 1 — who uses the itemizer and what it depends on. Payment decisions and TMS integration stay outside.",
       "elements" : [ {
