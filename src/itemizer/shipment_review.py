@@ -174,7 +174,7 @@ def load_source(path: Path) -> list[dict]:
 
 def write_review(output: Path, report: dict) -> None:
     output.mkdir(parents=True, exist_ok=True)
-    (output / "shipment_review.json").write_text(json.dumps(report, indent=2) + "\n")
+    (output / "shipment_review.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     for name in ("groups", "charges", "balance_context", "source_rows"):
         records = report[name]
         fields = list(dict.fromkeys(key for record in records for key in record))
@@ -195,11 +195,11 @@ def main() -> None:
     args = parser.parse_args()
     overlay = None
     if args.overlay:
-        envelope = json.loads(args.overlay.read_text())
+        envelope = json.loads(args.overlay.read_text(encoding="utf-8"))
         if envelope.get("dataset_sha256") != sha256_file(args.source):
             raise ValueError("overlay source workbook hash does not match")
         overlay = envelope["rows"]
-    report = build_review(load_source(args.source), json.loads(args.predictions.read_text()), overlay)
+    report = build_review(load_source(args.source), json.loads(args.predictions.read_text(encoding="utf-8")), overlay)
     report["input_sha256"] = {"source": sha256_file(args.source),
                               "predictions": sha256_file(args.predictions)}
     if args.overlay:

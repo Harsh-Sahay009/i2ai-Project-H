@@ -1,1 +1,4 @@
+# Every text file keeps LF on every machine. Git for Windows would otherwise check files out with CRLF, and the
+# committed sample, the synthetic set and the hashes of prompts and categories are compared byte for byte.
+* text=auto eol=lf
 *.pdf binary

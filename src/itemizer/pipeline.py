@@ -111,7 +111,10 @@ def _code_identity(root: Path) -> tuple[str, str, bool]:
     code_sha = digest.hexdigest()
 
     def git(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+        try:
+            return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+        except FileNotFoundError:  # no git on this machine, as after a ZIP download
+            return subprocess.CompletedProcess(args, 1, "", "")
 
     head = git("rev-parse", "--short", "HEAD")
     if head.returncode != 0:
