@@ -363,8 +363,11 @@ class Workspace:
         self._ensure_ignored()
 
     def _ensure_ignored(self) -> None:
-        inside = subprocess.run(["git", "-C", str(self.project_root), "rev-parse", "--is-inside-work-tree"],
-                                capture_output=True, text=True)
+        try:
+            inside = subprocess.run(["git", "-C", str(self.project_root), "rev-parse", "--is-inside-work-tree"],
+                                    capture_output=True, text=True)
+        except FileNotFoundError:  # no git on this machine, so no repo can track the folder
+            return
         if inside.returncode != 0:
             return
         ignored = subprocess.run(["git", "-C", str(self.project_root), "check-ignore", "-q", str(self.root)])

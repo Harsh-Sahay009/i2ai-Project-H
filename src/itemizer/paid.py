@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from decimal import Decimal, InvalidOperation
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -16,6 +15,12 @@ import time
 
 from .bootstrap.data import ContractError
 from .providers import ModelSpec, ProviderError, _post_json
+
+try:
+    import fcntl
+except ImportError:  # Windows: msvcrt locks a byte of the lock file instead
+    fcntl = None
+    import msvcrt
 
 MODEL = 'gpt-5.4-mini-2026-03-17'
 BASE_URL = 'https://api.openai.com/v1'
@@ -48,13 +53,35 @@ def _save(path: Path, state: dict) -> None:
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temporary, path)
-        directory = os.open(path.parent, os.O_RDONLY)
-        try:
-            os.fsync(directory)
-        finally:
-            os.close(directory)
+        if os.name != 'nt':  # Windows cannot open a folder to flush it
+            directory = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
     finally:
         Path(temporary).unlink(missing_ok=True)
+
+
+def _lock(handle) -> None:
+    if fcntl is not None:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        return
+    handle.seek(0)
+    while True:  # LK_LOCK gives up after about ten seconds, so keep waiting like flock does
+        try:
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+            return
+        except OSError:
+            time.sleep(0.1)
+
+
+def _unlock(handle) -> None:
+    if fcntl is not None:
+        fcntl.flock(handle, fcntl.LOCK_UN)
+        return
+    handle.seek(0)
+    msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 class CappedOpenAITransport:
@@ -77,18 +104,18 @@ class CappedOpenAITransport:
     @contextmanager
     def _locked(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.path.with_suffix('.lock').open('a') as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+        with self.path.with_suffix('.lock').open('a+') as lock:
+            _lock(lock)
             try:
                 yield
             finally:
-                fcntl.flock(lock, fcntl.LOCK_UN)
+                _unlock(lock)
 
     def _load(self) -> dict:
         if not self.path.exists():
             return {'identity': self.identity, 'calls': [], 'blocked_by_limit': False}
         try:
-            state = json.loads(self.path.read_text())
+            state = json.loads(self.path.read_text(encoding='utf-8'))
             if state['identity'] != self.identity or not isinstance(state['calls'], list):
                 raise ValueError
             for call in state['calls']:
@@ -165,7 +192,7 @@ def authorized_transport(root: Path, spec: ModelSpec, requested_budget, dataset_
     """One dataset-scoped user authorization and one ledger across all evaluation scopes."""
     folder = root / 'data/evaluation'
     try:
-        authorization = json.loads((folder / 'openai_spending_authorization.json').read_text())
+        authorization = json.loads((folder / 'openai_spending_authorization.json').read_text(encoding='utf-8'))
         limit = _money(authorization['limit_usd'])
         if (authorization['status'] != 'user_authorized' or authorization['dataset_sha256'] != dataset_sha256
                 or not 0 < _money(requested_budget) <= limit):

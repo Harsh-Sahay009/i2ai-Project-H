@@ -25,11 +25,11 @@ from .paid import authorized_transport
 
 def freeze_inputs(path: Path, payload: dict) -> None:
     if path.exists():
-        if json.loads(path.read_text()) != payload:
+        if json.loads(path.read_text(encoding="utf-8")) != payload:
             raise ContractError("experiment inputs changed; use a new experiment version")
         return
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def require_complete(results: dict[str, NoteResult], expected: set[str]) -> None:
@@ -39,7 +39,7 @@ def require_complete(results: dict[str, NoteResult], expected: set[str]) -> None
 
 def require_authorization(path: Path, dataset_sha256: str) -> None:
     try:
-        approval = json.loads(path.read_text())
+        approval = json.loads(path.read_text(encoding="utf-8"))
         valid = approval.get("external_use") == "user_confirmed_written_approval" and approval.get("dataset_sha256") == dataset_sha256
     except (OSError, ValueError, AttributeError):
         valid = False
@@ -103,7 +103,7 @@ def main() -> int:
     root = Path.cwd()
     project = pipeline.load_project(root)
     benchmark = root / "data/incoming/alejandro/test_provisional.json"
-    received = json.loads(benchmark.read_text())
+    received = json.loads(benchmark.read_text(encoding="utf-8"))
     gold = {fp: NoteLabel.model_validate(label) for fp, label in received["labels"].items()}
     if len(gold) != 200 or not set(gold) <= set(project.notes):
         raise ContractError("benchmark must contain 200 known notes")
@@ -151,7 +151,7 @@ def main() -> int:
 
     def progress(done, total, spent):
         payload = {"done": done, "total": total, "seconds": round(time.monotonic() - started, 1)}
-        (folder / "progress.json").write_text(json.dumps(payload))
+        (folder / "progress.json").write_text(json.dumps(payload), encoding="utf-8")
         if done == total or done % 10 == 0:
             print(json.dumps(payload), flush=True)
 
@@ -162,7 +162,7 @@ def main() -> int:
                             system, folder.parent / "cache", Budget(budget, args.minutes), 1,
                             folder / "telemetry.jsonl", progress)
     (folder / "note_results.json").write_text(json.dumps({fp: r.model_dump(mode="json") for fp, r in results.items()},
-                                                       indent=2, sort_keys=True))
+                                                       indent=2, sort_keys=True), encoding="utf-8")
     try:
         require_complete(results, set(chosen))
     except ContractError:
@@ -170,7 +170,7 @@ def main() -> int:
                       "paid_spending": paid.summary() if paid else None,
                       "reasons": dict(collections.Counter(r.review_reason for r in results.values() if r.review_reason)),
                       "seconds": round(time.monotonic() - started, 2)}
-        (folder / "summary.json").write_text(json.dumps(incomplete, indent=2))
+        (folder / "summary.json").write_text(json.dumps(incomplete, indent=2), encoding="utf-8")
         print(json.dumps(incomplete), flush=True)
         return 2
     rows = project.rows if args.scope == "all" else [r for r in project.rows if r.row_id in {
@@ -199,9 +199,9 @@ def main() -> int:
         "official_d3_acceptance": "not_assessed",
         "paid_spending": paid.summary() if paid else None,
     }
-    (folder / "row_results.json").write_text(json.dumps([r.model_dump(mode="json") for r in row_results], indent=2))
-    (folder / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True))
-    with (folder / "evaluations.jsonl").open("a") as handle:
+    (folder / "row_results.json").write_text(json.dumps([r.model_dump(mode="json") for r in row_results], indent=2), encoding="utf-8")
+    (folder / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8")
+    with (folder / "evaluations.jsonl").open("a", encoding="utf-8") as handle:
         handle.write(json.dumps({"results_sha256": kpi.results_digest(results), "benchmark_sha256": protocol["benchmark_sha256"],
                                  "agreement": agreement["weighted"], "seconds": summary["seconds"]}) + "\n")
     print(json.dumps({"status": "complete", "scope": args.scope, "covered_benchmark_notes": agreement["n"],
