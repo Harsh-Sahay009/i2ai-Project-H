@@ -330,6 +330,28 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def find_dataset(root: Path, cfg: Config, ws: "Workspace") -> Path:
+    """The dataset file: under its configured name, or else under any name, found by its content.
+
+    It is looked for among the project folder's workbooks and the page's uploads, which are stored by content, so a copy
+    renamed on disk or uploaded on the page under another name still counts. Both it and the data folder stay out of Git.
+    """
+    named = root / cfg.source_file
+    if named.is_file():
+        return named
+    if not ws.exists("split_manifest.json"):
+        raise ContractError(f"dataset file not found: {cfg.source_file}. Git does not carry it or the data folder, so a fresh "
+                            "copy of the repo has neither. Copy both from the machine that has them, or serve synthetic data: "
+                            "`itemizer public-root DIR`, then `itemizer ui --root DIR`")
+    wanted = ws.read_json("split_manifest.json")["dataset_sha256"]
+    candidates = [*sorted(root.glob("*.xlsx")), root / cfg.data_root / "uploads" / f"{wanted}.xlsx"]
+    found = next((path for path in candidates if path.is_file() and sha256_file(path) == wanted), None)
+    if found is None:
+        raise ContractError(f"dataset file not found: {cfg.source_file}. Put it in this folder under any name, or upload it "
+                            "on the page: it is found by its content")
+    return found
+
+
 class Workspace:
     """The bootstrap's folder under the data root. It refuses to work in a folder Git would track."""
 
