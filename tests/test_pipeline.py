@@ -276,7 +276,7 @@ def test_a_missing_dataset_says_how_to_bring_it_back(d3):
     with pytest.raises(ContractError, match="under any name, or upload it"):
         pipeline.load_project(d3.tmp)
     d3.ws.path("split_manifest.json").unlink()  # a fresh copy of the repo: Git carries neither the file nor the data folder
-    with pytest.raises(ContractError, match="public-root"):
+    with pytest.raises(ContractError, match="Uploading and itemizing any workbook works without them"):
         pipeline.load_project(d3.tmp)
 
 

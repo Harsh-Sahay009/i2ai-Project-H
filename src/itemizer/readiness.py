@@ -46,7 +46,8 @@ def inspect_setup(root: Path) -> dict:
         rows, examples = load_export(path, cfg.examples_sheet)
         return rows, group_notes(rows, cfg.large_dispute_usd), sha256_file(path), examples
 
-    check("dataset", dataset, "Place the expected Excel export at the configured location and run gt profile.", ("config",))
+    check("dataset", dataset, "Only the team's accuracy evaluation needs the dataset: place it at the configured location and run gt profile. "
+          "Itemizing an uploaded workbook works without it.", ("config",))
 
     def taxonomy():
         categories = tx.load_taxonomy(root / "taxonomy/categories.yaml")
